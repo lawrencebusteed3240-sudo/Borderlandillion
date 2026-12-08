@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Borderlandillion</title>
+<meta name="claude:search" content="Borderlandillion is an unofficial fan-made daily trivia game about the Borderlands looter-shooter series, in the style of rare-answer guessing games. Each prompt has many valid answers and rarer answers score more, shown as a loot chest bursting open and dropping a procedurally drawn gun in common to pearlescent rarity colors. It is drawn in a gritty cel-shaded comic style with heavy ink outlines and cross-hatching, and has a seeded daily raid, an endless mode with three lives, and a copyable result grid.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap">
+<style>
+/* VOICE: loud, irreverent wasteland game show; rules dead clear, jokes in the margins.
+   IDEA: a hand-inked comic panel of a desert loot drop; every answer cracks a chest that spits out a gun.
+   PICTURE: cel-shaded canvas scene with heavy ink lines, cross-hatched shadows, paper grain, juicy chest burst.
+   COLOUR and TYPE: sun-bleached sand, rust and ink black, loot rarity colours as the only bright accents; Black Ops One stencil + Permanent Marker + Barlow Condensed.
+   LAYOUT: stencil logo strip, big stage panel, speech-bubble prompt card under it, loot card for results; stacks on phones. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f2b33d,#1e1410);--bg2:light-dark(#e79a2c,#2a1a13);--ink:light-dark(#17100b,#f4e4c6);--paper:light-dark(#fbefd2,#2f2019);
+--line:#120b07;--red:#e5371f;--cy:#25cfe0;--mut:light-dark(#6a4524,#cfa982);--well:light-dark(#fffaf0,#1a100c);
+--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .07 0 0 0 0 .04 0 0 0 0 .02 0 0 0 .8 -.14'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+--f:"Compacta SH Bold","Compacta SH","Compacta Bd BT","Compacta Bold","Compacta",Anton,"Arial Narrow",Impact,sans-serif;--sketch:16px 22px 14px 24px/22px 14px 24px 16px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:400 19px/1.4 var(--f);letter-spacing:.025em;overflow-x:clip;background:var(--grain),radial-gradient(circle at 12% 30%,#5a2a0a33 0 6%,transparent 14%),radial-gradient(circle at 88% 64%,#5a2a0a2e 0 5%,transparent 12%),radial-gradient(circle at 40% 92%,#5a2a0a26 0 4%,transparent 10%),repeating-conic-gradient(from 3deg at 50% 18%,var(--bg) 0 8deg,var(--bg2) 8deg 16deg);background-attachment:fixed}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:940px;margin:0 auto;padding:30px max(3vw,12px) 40px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{margin:0;font:400 clamp(38px,8.4vw,68px)/.95 var(--f);transform:rotate(-2.5deg);transform-origin:left;letter-spacing:.01em;text-transform:uppercase}
+.logo span{display:inline-block;color:#ffd43b;-webkit-text-stroke:3px var(--line);paint-order:stroke fill;text-shadow:3px 3px 0 var(--line),7px 7px 0 var(--red),10px 10px 0 var(--line)}
+.logo .l2{color:#fff;transform:rotate(3deg) translateY(4px)}
+.ribbon{display:table;margin:14px 0 0 6px;background:var(--line);color:#ffd43b;font:400 18px/1 var(--f);padding:7px 14px 6px;transform:rotate(-2deg) skew(-8deg);box-shadow:4px 4px 0 var(--red)}
+.hud{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--paper);border:3px solid var(--line);border-radius:10px 14px 9px 13px;padding:4px 12px;font-weight:400;box-shadow:4px 4px 0 var(--line);white-space:nowrap}
+.chip.score{background:#ffd43b;color:#17100b;font:400 20px/1.2 var(--f)}
+.stage{position:relative;height:clamp(250px,48vh,450px);margin-top:16px;border:5px solid var(--line);border-radius:var(--sketch);overflow:hidden;box-shadow:9px 9px 0 var(--line);background:#f6c56b}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.stage::after{content:"";position:absolute;inset:0;background:var(--grain);mix-blend-mode:multiply;opacity:.7;pointer-events:none}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#flash.go{animation:fl .45s ease-out}@keyframes fl{0%{opacity:.85}100%{opacity:0}}
+#pow{position:absolute;top:6%;left:4%;font:400 clamp(34px,7vw,62px)/1 var(--f);-webkit-text-stroke:3px var(--line);paint-order:stroke fill;text-shadow:5px 5px 0 var(--line);opacity:0;pointer-events:none;white-space:nowrap}
+#pow.go{animation:pw 1.7s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes pw{0%{opacity:0;transform:scale(.2) rotate(var(--r))}12%{opacity:1;transform:scale(1.25) rotate(var(--r))}22%{transform:scale(1) rotate(var(--r))}80%{opacity:1}100%{opacity:0;transform:scale(1.05) rotate(var(--r)) translateY(-14px)}}
+.stage.quake{animation:qk .5s}@keyframes qk{20%{transform:translate(-7px,4px)}40%{transform:translate(6px,-5px)}60%{transform:translate(-4px,3px)}80%{transform:translate(3px,-2px)}}
+.card{position:relative;background:var(--grain),var(--paper);border:5px solid var(--line);border-radius:var(--sketch);box-shadow:9px 9px 0 var(--line);padding:18px clamp(16px,3vw,28px);margin-top:22px}
+.card.pop{animation:pp .45s cubic-bezier(.2,1.5,.4,1)}@keyframes pp{0%{transform:scale(.92) rotate(-1.5deg);opacity:0}100%{transform:none;opacity:1}}
+.bubble::before{content:"";position:absolute;top:-30px;left:50%;margin-left:-22px;border:22px solid transparent;border-bottom:26px solid var(--line);border-top:0}
+.bubble::after{content:"";position:absolute;top:-19px;left:50%;margin-left:-15px;border:15px solid transparent;border-bottom:18px solid var(--paper);border-top:0}
+.kick{font:400 20px/1.1 var(--f);color:var(--red);margin:0;transform:rotate(-1.5deg)}
+.q{font:400 clamp(26px,4.6vw,40px)/1.08 var(--f);margin:6px 0 12px;text-wrap:balance}
+.meta{display:flex;justify-content:space-between;gap:8px;font-weight:400;flex-wrap:wrap;color:var(--mut)}
+.meta .t{font:400 22px/1 var(--f);color:var(--ink)}
+.fuse{position:relative;height:20px;border:4px solid var(--line);border-radius:12px;background:var(--well);margin:6px 0 14px}
+.fuse i{position:absolute;left:0;top:0;bottom:0;width:100%;border-radius:8px;background:repeating-linear-gradient(-45deg,#ffb11f 0 12px,#e5371f 12px 24px);background-size:34px 34px;animation:mv .6s linear infinite}
+.fuse i::after{content:"";position:absolute;right:-13px;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:50%;background:radial-gradient(#fff 0 20%,#ffe14a 30%,#ff7a1a 55%,transparent 70%);animation:sp .15s infinite alternate}
+.fuse.hot i{background:repeating-linear-gradient(-45deg,#ff3b1f 0 12px,#8f1408 12px 24px)}
+@keyframes mv{to{background-position:34px 0}}@keyframes sp{to{transform:scale(1.3) rotate(40deg)}}
+form{display:flex;gap:12px;flex-wrap:wrap}
+input[type=text]{flex:1 1 240px;font:400 22px/1 var(--f);padding:12px 16px;border:4px solid var(--line);border-radius:12px 16px 11px 15px;background:var(--well);min-height:54px;box-shadow:inset 3px 3px 0 #0002}
+input:focus-visible,button:focus-visible{outline:4px solid var(--cy);outline-offset:3px}
+.btn{font:400 22px/1 var(--f);padding:14px 22px;min-height:54px;border:4px solid var(--line);border-radius:12px 16px 11px 15px;background:var(--red);color:#fff;box-shadow:5px 5px 0 var(--line);cursor:pointer;text-shadow:2px 2px 0 var(--line);transition:transform .08s}
+.btn:hover{transform:translate(-1px,-1px) rotate(-1deg)}
+.btn:active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--line)}
+.btn.alt{background:var(--paper);color:var(--ink);text-shadow:none}
+.btn.cy{background:var(--cy);color:#0d1d22;text-shadow:none}
+.btn.yl{background:#ffd43b;color:#17100b;text-shadow:none}
+.msg{min-height:1.5em;font-weight:400;margin:10px 0 0}
+.msg.no{color:var(--red)}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-9px) rotate(-1deg)}75%{transform:translateX(9px) rotate(1deg)}}
+.panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0}
+.panel{border:4px solid var(--line);border-radius:12px 16px 10px 15px;padding:12px;background:var(--well);box-shadow:4px 4px 0 var(--line)}
+.panel svg{width:48px;height:48px;display:block;margin-bottom:6px}
+.panel b{display:block;font:400 19px/1.1 var(--f);margin-bottom:4px}
+.panel p{margin:0;font-weight:400;font-size:17px;color:var(--mut)}
+.tiers{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.tiers span{border:3px solid var(--line);border-radius:8px 11px 7px 10px;padding:3px 10px;font-weight:400;color:#120b07;box-shadow:3px 3px 0 var(--line)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.loot{padding:0;overflow:hidden}
+.lhead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px clamp(16px,3vw,28px);border-bottom:5px solid var(--line);color:#120b07;font:400 clamp(24px,4vw,32px)/1 var(--f);background-image:repeating-linear-gradient(-45deg,#0000 0 10px,#00000014 10px 13px)}
+.lhead.pearl{animation:hue 3s linear infinite}@keyframes hue{to{filter:hue-rotate(360deg)}}
+.lbody{padding:14px clamp(16px,3vw,28px) 20px}
+.lbody h3{font:400 clamp(26px,4.4vw,36px)/1.05 var(--f);margin:2px 0 6px;text-wrap:balance}
+.you{margin:0 0 10px;font-weight:400}
+.elem{display:inline-block;border:3px solid var(--line);border-radius:8px;padding:0 8px;font-weight:400;color:#120b07;margin-left:4px}
+.stats{display:grid;gap:7px;margin:8px 0 12px;max-width:520px}
+.st{display:grid;grid-template-columns:90px minmax(0,1fr) 52px;gap:10px;align-items:center;font-weight:400}
+.st b{height:14px;border:3px solid var(--line);border-radius:8px;background:var(--well);overflow:hidden}
+.st b i{display:block;height:100%;width:0;transition:width .7s cubic-bezier(.2,1.3,.4,1)}
+.st em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.flav{color:var(--red);font:400 19px/1.3 var(--f);margin:6px 0 10px}
+.small{color:var(--mut);font-weight:400;font-size:16px}
+.scorebox{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.burst{display:grid;place-items:center;width:clamp(150px,30vw,200px);aspect-ratio:1;background:#ffd43b;clip-path:polygon(50% 0,61% 18%,82% 7%,80% 30%,100% 35%,86% 52%,100% 68%,78% 72%,82% 94%,61% 84%,50% 100%,39% 84%,18% 94%,22% 72%,0 68%,14% 52%,0 35%,20% 30%,18% 7%,39% 18%);filter:drop-shadow(0 0 0 var(--line))}
+.burst span{font:400 clamp(36px,7vw,52px)/1 var(--f);color:#120b07;text-align:center}
+.burst small{display:block;font-size:16px}
+.verdict{font:400 22px/1.3 var(--f);margin:0;flex:1 1 220px}
+.log{display:grid;gap:8px;margin-top:16px}
+.log div{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:3px dashed light-dark(#0003,#fff3);padding-bottom:7px;font-weight:400}
+.log b{display:block;width:26px;height:26px;border:3px solid var(--line);border-radius:6px 8px 5px 7px}
+.log strong{font-family:var(--f);font-weight:400}
+pre{white-space:pre-wrap;background:var(--well);border:4px solid var(--line);border-radius:10px 14px 9px 13px;padding:12px;font:400 18px/1.4 var(--f);margin:16px 0 0}
+.hide{display:none!important}
+footer{margin-top:28px;font-size:15px;font-weight:400;color:var(--ink);background:var(--paper);border:3px solid var(--line);border-radius:10px;padding:8px 12px;opacity:.9}
+
+/* ---- bolder ink pass ---- */
+.stage,.card{border-width:7px}
+.stage{box-shadow:12px 12px 0 var(--line)}
+.card{box-shadow:12px 12px 0 var(--line);background:var(--grain),repeating-linear-gradient(-45deg,#0000 0 7px,#120b071c 7px 10px) right bottom/100% 30% no-repeat,linear-gradient(#0000 70%,#120b0712 70%),var(--paper)}
+.chip,.panel,.tiers span,input[type=text],pre,.log b,.fuse,.st b,.elem{border-width:5px}
+.chip{box-shadow:5px 5px 0 var(--line)}
+.panel{box-shadow:6px 6px 0 var(--line);background:repeating-linear-gradient(-45deg,#0000 0 6px,#120b0718 6px 9px) right bottom/38% 100% no-repeat,var(--well)}
+.panel svg path,.panel svg circle{stroke-width:5}
+.btn{border-width:5px;box-shadow:7px 7px 0 var(--line);background-image:linear-gradient(#0000 56%,#0000002e 56%),repeating-linear-gradient(-45deg,#0000 0 6px,#0000001a 6px 8px)}
+.btn.alt,.btn.cy,.btn.yl{background-image:linear-gradient(#0000 56%,#0000001f 56%),repeating-linear-gradient(-45deg,#0000 0 6px,#00000014 6px 8px)}
+.btn.alt{background-color:var(--paper)}.btn.cy{background-color:var(--cy)}.btn.yl{background-color:#ffd43b}
+.st b i{background-image:linear-gradient(#ffffff55 0 35%,#0000 35% 70%,#0000002a 70%)}
+.lhead{border-bottom-width:7px;background-image:repeating-linear-gradient(-45deg,#0000 0 8px,#00000022 8px 11px)}
+.fuse{height:24px}
+.logo span{-webkit-text-stroke:4px var(--line);text-shadow:4px 4px 0 var(--line),9px 9px 0 var(--red),13px 13px 0 var(--line)}
+.poster{border-radius:6px 9px 5px 8px;background:var(--grain),radial-gradient(circle at 90% 10%,#7a3a0a2a 0 8%,transparent 18%),radial-gradient(circle at 8% 85%,#7a3a0a22 0 10%,transparent 22%),repeating-linear-gradient(-45deg,#0000 0 7px,#120b071c 7px 10px) right bottom/100% 22% no-repeat,light-dark(#f3e2bb,#33231b)}
+.poster::before,.poster::after{content:"";position:absolute;top:10px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#d9dde2,#59616b 60%);border:4px solid var(--line)}
+.poster::before{left:12px}.poster::after{right:12px}
+.phead{text-align:center;border-bottom:6px double var(--line);padding:4px 0 10px;margin:0 20px 8px}
+.wanted{display:block;font:400 clamp(54px,12vw,96px)/.9 var(--f);letter-spacing:.06em;text-transform:uppercase;color:var(--red);-webkit-text-stroke:3px var(--line);paint-order:stroke fill;text-shadow:5px 5px 0 var(--line)}
+.dead{display:block;font:400 clamp(18px,3vw,24px)/1.2 var(--f);margin-top:6px}
+.reward{text-align:center;font:400 22px/1.2 var(--f);margin:4px 0 10px}
+.reward b{background:#ffd43b;border:4px solid var(--line);padding:0 8px;display:inline-block;transform:rotate(-2deg);font-weight:400}
+.poster .kick{text-align:center;transform:none;font-size:19px;margin-bottom:6px}
+.loot .lbody{position:relative}
+.mfr{margin:0;font:400 15px/1.2 var(--f);text-transform:uppercase;letter-spacing:.08em;color:var(--mut);border-bottom:3px dashed light-dark(#0004,#fff4);padding-bottom:6px;margin-bottom:8px}
+.stamp{position:absolute;right:clamp(10px,3vw,28px);top:150px;font:400 clamp(16px,2.6vw,22px)/1 var(--f);text-transform:uppercase;color:var(--red);border:5px solid var(--red);border-radius:8px;padding:6px 10px;transform:rotate(9deg);opacity:.85;background:var(--grain)}
+
+/* ---- angular pass ---- */
+*,*::before,*::after{border-radius:0!important}
+@supports (corner-shape:bevel){.stage,.card,.btn,.chip,.panel,input[type=text],pre,.tiers span,.elem,.stamp,.fuse,.reward b,.log b,.st b{corner-shape:bevel;border-radius:16px 4px 20px 7px!important}.chip,.tiers span,.elem,.log b,.st b,.fuse{border-radius:7px 2px 9px 3px!important}}
+.poster::before,.poster::after{transform:rotate(45deg);background:linear-gradient(135deg,#d9dde2 0 45%,#59616b 45%)}
+.fuse i::after{background:#ffe14a;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);box-shadow:none}
+.card,.stage{clip-path:none}
+.lhead{background-image:linear-gradient(100deg,#0000 62%,#00000030 62%),repeating-linear-gradient(-45deg,#0000 0 8px,#00000022 8px 11px)}
+.chip.score{background-image:linear-gradient(100deg,#0000 60%,#0000002a 60%)}
+.panel b,.q,.lbody h3,.wanted,.logo{letter-spacing:.03em}
+b,strong{font-weight:400}
+@media (max-width:600px){
+ .stamp{position:static;display:inline-block;margin:4px 0 8px;transform:rotate(-3deg)}
+ .stage,.card{box-shadow:8px 8px 0 var(--line)}
+ header{align-items:flex-start}.hud{width:100%}
+ .stage{height:clamp(220px,38vh,300px);box-shadow:6px 6px 0 var(--line)}
+ .card{box-shadow:6px 6px 0 var(--line)}
+ .panels{grid-template-columns:minmax(0,1fr)}.panel{display:grid;grid-template-columns:48px minmax(0,1fr);gap:4px 12px}.panel svg{grid-row:span 2;margin:0}
+ form .btn,.row .btn{flex:1 1 100%}
+ .st{grid-template-columns:76px minmax(0,1fr) 44px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1 class="logo"><span>Borderland</span><span class="l2">illion</span></h1><p class="ribbon">The rare-answer loot quiz</p></div>
+  <div class="hud"><span class="chip" id="hudMode">Daily raid</span><span class="chip score" id="hudScore">0</span></div>
+</header>
+<div class="stage" id="stage"><canvas id="cv" aria-label="A loot chest in a cel-shaded desert that bursts open and drops the gun your answer earned" role="img"></canvas><div id="flash"></div><div id="pow" aria-hidden="true"></div></div>
+
+<section class="card poster" id="home">
+  <div class="phead"><span class="wanted">Wanted</span><span class="dead">Obscure answers. Dead or alive.</span></div>
+  <p class="reward">Reward: up to <b>100 pts</b> per answer</p>
+  <p class="kick">The chest is hungry. Feed it your nerdiest Borderlands knowledge.</p>
+  <div class="panels">
+    <div class="panel"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 8h36v24H22l-10 9v-9H6z" fill="#ffd43b" stroke="#120b07" stroke-width="4" stroke-linejoin="miter"/><path d="M14 17h20M14 24h13" stroke="#120b07" stroke-width="4" /></svg><b>Get a prompt</b><p>Like "Name a playable Vault Hunter". Type one answer.</p></div>
+    <div class="panel"><svg viewBox="0 0 48 48" aria-hidden="true"><polygon points="14,15 27,16 34,24 33,37 24,43 11,41 5,32 7,20" fill="#3a3a3a" stroke="#120b07" stroke-width="4"/><path d="M29 18l7-7" stroke="#120b07" stroke-width="4"/><polygon points="39,1 41,6 47,6 42,10 44,16 39,12 34,16 36,10 31,6 37,6" fill="#ff7a1a" stroke="#120b07" stroke-width="3"/><path d="M12 27l3-6 6-2" stroke="#fff" stroke-width="3" fill="none"/></svg><b>Beat the fuse</b><p>15 seconds. Wrong answers only cost time, and close spellings count.</p></div>
+    <div class="panel"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 18l8-10h16l8 10-16 22z" fill="#7ff3ee" stroke="#120b07" stroke-width="4" stroke-linejoin="miter"/><path d="M8 18h32M18 8l-2 10 8 22 8-22-2-10" stroke="#120b07" stroke-width="3" fill="none" stroke-linejoin="miter"/></svg><b>Go obscure</b><p>Rarer answers drop rarer guns, all the way up to Pearlescent.</p></div>
+  </div>
+  <div class="tiers" id="tiers"></div>
+  <div class="row">
+    <button class="btn" id="bDaily">Start daily raid</button>
+    <button class="btn alt" id="bEndless">Endless mode</button>
+  </div>
+  <p class="msg small" id="homeNote"></p>
+</section>
+
+<section class="card bubble hide" id="play">
+  <div class="meta"><span id="qNum">Prompt 1 of 7</span><span id="lives"></span><span class="t" id="tLeft">15</span></div>
+  <p class="q" id="qText"></p>
+  <div class="fuse" id="fuseBox"><i id="fuse"></i></div>
+  <form id="f" autocomplete="off">
+    <input type="text" id="ans" placeholder="Type an answer…" aria-label="Your answer" enterkeyhint="go" autocapitalize="off" spellcheck="false">
+    <button class="btn" type="submit">Loot it!</button>
+    <button class="btn alt" type="button" id="bSkip">Give up</button>
+  </form>
+  <p class="msg" id="msg" aria-live="polite"></p>
+</section>
+
+<section class="card loot hide" id="rev">
+  <div class="lhead" id="lHead"><span id="rTier"></span><span id="rPts"></span></div>
+  <div class="lbody">
+    <p class="mfr" id="rMfr"></p><h3 id="rGun"></h3><span class="stamp" id="rStamp"></span>
+    <p class="you" id="rLine"></p>
+    <div class="stats" id="rStats"></div>
+    <p class="flav" id="rFlav"></p>
+    <p class="small" id="rRare"></p>
+    <div class="row"><button class="btn" id="bNext">Next prompt</button></div>
+  </div>
+</section>
+
+<section class="card hide" id="end">
+  <p class="kick" id="eTitle">Raid complete</p>
+  <div class="scorebox"><div class="burst"><span id="eScore">0</span></div><p class="verdict" id="eSub"></p></div>
+  <div class="log" id="eLog"></div>
+  <pre id="share"></pre>
+  <div class="row">
+    <button class="btn cy" id="bCopy">Copy result</button>
+    <button class="btn yl" id="bEndless2">Play endless mode</button>
+    <button class="btn alt" id="bHome">Back to camp</button>
+  </div>
+  <p class="msg small" id="eNote"></p>
+</section>
+
+<footer><b>Unofficial fan game, not affiliated with Gearbox or 2K.</b> Borderlands is a trademark of its owners; Krillion is a separate game this one is inspired by. Rarity is a hand-made estimate of how obscure each answer is, not live player data.</footer>
+</div>
+
+<script>
+{
+const TIERS=[
+ {n:"Common",c:"#ecebe6",p:10,e:"⬜",w:"PLINK!"},
+ {n:"Uncommon",c:"#4fd35c",p:25,e:"🟩",w:"KA-CHUNK!"},
+ {n:"Rare",c:"#3f8cff",p:40,e:"🟦",w:"BLAMMO!"},
+ {n:"Epic",c:"#b65dff",p:60,e:"🟪",w:"KRA-KOOM!"},
+ {n:"Legendary",c:"#ff8a1a",p:85,e:"🟧",w:"HOLY LOOT!"},
+ {n:"Pearlescent",c:"#7ff3ee",p:100,e:"💎",w:"WHAT. THE."}];
+
+const RAW=[
+["Name a playable Vault Hunter",`
+0 Lilith;0 Claptrap|fragtrap|cl4p-tp;0 Zer0|zero;1 Maya;1 Axton;1 Salvador|sal;1 Brick;1 Mordecai;1 Roland;1 Krieg|psycho krieg;
+2 Gaige|mechromancer;2 Moze;2 FL4K|flak|fl4k;2 Zane|zane flynt;2 Amara;3 Athena;3 Nisha|nisha kadam;3 Wilhelm;3 Vex;3 Rafa;3 Amon;3 Harlowe;
+4 Timothy Lawrence|timothy|doppelganger|the doppelganger|jack doppelganger;4 Aurelia|aurelia hammerlock|the baroness|baroness;5 C4SH|cash`],
+["Name a gun or gear manufacturer",`
+0 Jakobs;0 Maliwan;0 Torgue;1 Hyperion;1 Vladof;1 Tediore;1 Dahl;2 Bandit;2 Atlas;2 Children of the Vault|cov;
+3 S&S Munitions|s and s|sns|ss munitions|s&s;3 Eridian;3 Anshin;3 Pangolin;3 Daedalus;3 Ripper|rippers;3 The Order|order;4 Scav`],
+["Name a planet, moon or space station in the series",`
+0 Pandora;1 Elpis;1 Helios;1 Promethea;2 Eden-6|eden 6|eden six;2 Athenas;2 Sanctuary III|sanctuary 3|sanctuary three;2 Nekrotafeyo|nekro;
+3 Kairos;3 Xylourgos;3 Gehenna;3 Handsome Jackpot|the jackpot|jackpot`],
+["Name a boss or big bad",`
+0 Handsome Jack|jack;1 Tyreen|tyreen calypso;1 Troy|troy calypso;1 Calypso Twins|calypsos|the calypsos|calypso;1 The Warrior|warrior;1 Terramorphous|terramorphous the invincible|terra;
+2 The Destroyer|destroyer;2 Commandant Steele|steele;2 Bloodwing;2 Wilhelm;2 Captain Flynt|flynt;2 BNK-3R|bunker|the bunker|bnk3r;2 Hyperius|hyperius the invincible;2 Colonel Zarpedon|zarpedon;2 The Timekeeper|timekeeper;
+3 General Knoxx|knoxx;3 Dr. Ned|ned|doctor ned;3 Crawmerax|crawmerax the invincible;3 Sledge;3 Krom;3 Mad Mike;3 Nine-Toes|nine toes;3 Boom Bewm|boom and bewm|boom bewm;3 Saturn;
+3 Master Gee|gee|master gee the invincible;3 Pyro Pete|pete|pete the invincible;3 Vermivorous|vermivorous the invincible;3 Voracidous|voracidous the invincible;3 Captain Scarlett|scarlett;
+3 Katagawa Jr.|katagawa|katagawa junior;3 Mouthpiece;3 Killavolt;3 Graveward;3 Agonizer 9000|agonizer;3 Baron Flynt;
+4 Wotan|wotan the invincible;4 Mr. Shank|shank;4 Doc Mercy|mercy;4 Old Slappy|slappy;4 Henry;4 Skagzilla;4 King Mong;4 Tector Hodunk|tector;4 Mick Zaford|zaford;4 Jimbo Hodunk|jimbo;
+5 Haderax|haderax the invincible;5 Hemovorous|hemovorous the invincible;5 Wee Wee;5 Gettle`],
+["Name a non-playable character (no bosses)",`
+0 Moxxi|mad moxxi;0 Tiny Tina|tina;0 Marcus|marcus kincaid;1 Scooter;1 Ellie;1 Dr. Zed|zed|doctor zed;1 Tannis|patricia tannis|dr tannis;1 Hammerlock|sir hammerlock|alistair hammerlock;1 Angel;
+2 Mr. Torgue|torgue|mister torgue;2 Crazy Earl|earl;2 Ava;2 Rhys;2 Vaughn;2 Fiona;2 Sasha;2 Lorelei;2 Wainwright Jakobs|wainwright;2 Butt Stallion;
+3 Michael Mamaril|mamaril;3 Typhon DeLeon|typhon;3 Janey Springs|janey;3 Nurse Nina|nina;3 Rose;3 Juno;3 Burton Briggs|burton;3 Mancubus Bloodtooth|mancubus;3 Gortys;3 Loader Bot|loaderbot;3 T.K. Baha|tk baha|tk;3 Helena Pierce|helena;4 Pickle;4 Lucky Zaford|lucky`],
+["Name an enemy type, creature or faction",`
+0 Skag;0 Psycho;1 Rakk;1 Bandit;1 Spiderant;1 Varkid;1 Bullymong;1 Loader;1 Goliath;1 Stalker;1 Thresher;1 Children of the Vault|cov;
+2 Badass;2 Marauder;2 Nomad;2 Tink;2 Saurian;2 Ratch;2 Crystalisk;2 Guardian|eridian guardian;2 Scythid;2 Kraggon;2 Lost Legion;2 Crimson Lance|lance;
+3 Tork;3 Shuggurath;3 Scav;3 Jabber;3 Buzzard;3 Constructor;3 Surveyor;3 Bruiser;3 Skrakk;3 Bloodshot|bloodshots;3 Anointed;3 Zombie;3 Ripper|rippers;3 The Order|order;3 Drifter;4 Scraptrap`],
+["Name a Vault Hunter's action skill",`
+0 Phasewalk|phase walk;0 Phaselock|phase lock;0 Gunzerker|gunzerking;0 Deception|decepti0n;1 Sabre Turret|turret|saber turret;1 Deathtrap|death trap;1 Iron Bear;1 Berserk|berserker;
+1 Bloodwing;2 Scorpio Turret|scorpio;2 Buzz Axe Rampage|buzzaxe rampage|rampage;2 Digi-Clone|digiclone|digi clone;2 SNTNL|sentinel;2 Barrier;2 Gamma Burst;2 Rakk Attack!|rakk attack;2 Fade Away|fadeaway;
+2 Phasecast|phase cast;2 Phaseslam|phase slam;2 Phasegrasp|phase grasp;2 Kinetic Aspis|aspis;3 Iron Cub;3 Wolf and Saint|wolf|saint;3 Showdown;3 Cold as Ice;3 Expendable Assets|digi-jack|digi-jacks|digijacks;
+3 VaultHunter.EXE|vaulthunter exe|vault hunter exe|vaulthunterexe;3 MNTIS Shoulder Cannon|mntis|mantis|mantis shoulder cannon;4 Phaseflare|phase flare;4 Bear Fist`],
+["Name a location on Pandora",`
+0 Sanctuary;0 Fyrestone|firestone;1 Three Horns|three horns divide|three horns valley;1 Southern Shelf;1 Windshear Waste;1 Frostburn Canyon;1 Lynchwood;1 Opportunity;1 Tundra Express;1 Arid Badlands;1 The Dust|dust;
+2 Thousand Cuts;2 The Fridge|fridge;2 Caustic Caverns;2 Bloodshot Stronghold;2 Eridium Blight;2 Wildlife Exploitation Preserve|wep;2 Hero's Pass|heros pass;2 Highlands;2 Sawtooth Cauldron;2 Overlook;
+2 End of the Line;2 Friendship Gulag;2 Dahl Headlands;2 New Haven;2 T-Bone Junction|tbone junction;2 Rust Commons|rust commons east|rust commons west;2 Skag Gully;2 Krom's Canyon|kroms canyon;2 Headstone Mine;2 Treacher's Landing|treachers landing;
+3 Old Haven;3 Trash Coast;3 Devil's Razor|devils razor;3 The Droughts|droughts;3 Ascension Bluff;3 Carnivora;3 The Holy Dumpster|holy dumpster;3 The Splinterlands|splinterlands;3 Konrad's Hold|konrads hold;3 Cathedral of the Twin Gods;3 Ambermire;
+3 Fink's Slaughterhouse|finks slaughterhouse;3 Natural Selection Annex;3 Writhing Deep;3 Arid Nexus|arid nexus boneyard|arid nexus badlands;3 Sanctuary Hole;3 Vault of the Warrior;3 Terramorphous Peak;
+4 Jakobs Cove;4 Salt Flats|the salt flats;4 Crimson Fastness;4 Tetanus Warrens;4 Crazy Earl's Scrapyard|crazy earls scrapyard`],
+["Name a Borderlands game, spin-off or DLC",`
+0 Borderlands 2|bl2;0 Borderlands 3|bl3;0 Borderlands|borderlands 1|bl1;1 The Pre-Sequel|pre-sequel|pre sequel|tps|borderlands the pre-sequel;1 Borderlands 4|bl4;1 Tiny Tina's Wonderlands|wonderlands|tiny tinas wonderlands;1 Tales from the Borderlands|tales;
+2 New Tales from the Borderlands|new tales;2 Tiny Tina's Assault on Dragon Keep|assault on dragon keep|dragon keep;2 The Zombie Island of Dr. Ned|zombie island|zombie island of dr ned;2 Captain Scarlett and Her Pirate's Booty|pirates booty|captain scarlett;
+2 Mr. Torgue's Campaign of Carnage|campaign of carnage;2 Sir Hammerlock's Big Game Hunt|big game hunt;3 Mad Moxxi's Underdome Riot|underdome riot|underdome;3 The Secret Armory of General Knoxx|secret armory|secret armory of general knoxx;
+3 Claptrap's New Robot Revolution|robot revolution|new robot revolution;3 Commander Lilith & the Fight for Sanctuary|fight for sanctuary|commander lilith;3 Claptastic Voyage;3 Moxxi's Heist of the Handsome Jackpot|heist of the handsome jackpot|handsome jackpot;
+3 Guns, Love, and Tentacles|guns love and tentacles|guns love tentacles;3 Bounty of Blood;3 Psycho Krieg and the Fantastic Fustercluck|fantastic fustercluck|fustercluck;3 Designer's Cut|designers cut;3 Director's Cut|directors cut;3 The Handsome Collection|handsome collection;3 Borderlands (2024 film)|borderlands movie|the movie|borderlands film;
+4 T.K. Baha's Bloody Harvest|bloody harvest;4 Mad Moxxi and the Wedding Day Massacre|wedding day massacre;4 Sir Hammerlock vs. the Son of Crawmerax|son of crawmerax;4 How Marcus Saved Mercenary Day|mercenary day;4 Borderlands Legends;
+5 Coiled Captors;5 Glutton's Gamble|gluttons gamble;5 Molten Mirrors;5 Shattering Spectreglass`],
+["Name a legendary or unique gun",`
+0 Conference Call;0 Unkempt Harold|harold;0 Norfleet;1 Sandhawk|sand hawk;1 Infinity;1 Hellwalker;1 Monarch;1 Lyuda;1 Flakker;1 Butcher|the butcher;1 Bitch|the bitch;1 Plaguebearer;1 Fibber|the fibber;1 Grog Nozzle;
+2 Slagga;2 Nukem;2 Pimpernel;2 Interfacer;2 Hellfire;2 Lady Fist;2 Emperor;2 Baby Maker;2 Hornet;2 Volcano;2 Maggie;2 Gub;2 Skullmasher;2 Sledge's Shotgun|sledges shotgun;2 Rubi;2 Kerblaster;2 Shredifier;2 Veruc;
+2 Bone Shredder;2 Hammer Buster|hammerbuster;2 Logan's Gun|logans gun;2 Unforgiven;2 Law|the law;2 Thunderball Fists;2 Pitchfork;2 Tsunami;2 Teapot;2 Bad Touch;2 Good Touch;2 Kaoson;2 Lucian's Call|lucians call;2 Recursion;
+2 Ion Cannon;2 Laser-Sploder|lasersploder;2 Sleeping Giant;2 Linoge;2 Hellshock;2 Night Hawkin;2 Cutsman;2 Brainstormer;2 Kickcharger;2 Nemesis;2 Free Radical;2 Masterwork Crossbow;2 Faisor;2 Bekah;
+3 Fremington's Edge|fremingtons edge;3 Lascaux;3 Ahab;3 Chère-amie|chere-amie|chere amie;3 Sloth;3 Morningstar;3 Malak's Bane|malaks bane;3 Cobra;3 Draco;3 Ogre;3 Invader;3 Defiler;3 Chimera;3 Westergun;3 Redistributor`],
+["Name a named shield or grenade mod",`
+0 Bee|the bee;1 Sham|the sham;1 Transformer|the transformer;1 Fastball;1 Bonus Package;1 Magic Missile;1 Bouncing Bonny;
+2 Black Hole;2 Flame of the Firehawk|firehawk;2 Antagonist|the antagonist;2 Neogenator;2 Rough Rider;2 Hide of Terramorphous;2 Whiskey Tango Foxtrot|wtf;2 Fabled Tortoise;2 Big Boom Blaster;2 Love Thumper;2 Storm Front;2 Fire Storm|firestorm;2 Nasty Surprise;2 Pandemic;2 Quasar;2 Breath of Terramorphous;
+2 Re-Charger|recharger;2 Front Loader;2 Frozen Heart;2 Stop-Gap|stopgap;3 Evolution;3 1340 Shield|1340;3 Fuster Cluck|fustercluck;3 Hunter-Seeker|hunter seeker;3 Ghast Call;3 Recurring Hex;3 Porcupine`]
+];
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/&/g," and ").replace(/\b(mister)\b/g,"mr").replace(/\b(doctor)\b/g,"dr")
+ .replace(/^the\s+/,"").replace(/[^a-z0-9]+/g,"");
+const PROMPTS=RAW.map(([q,s])=>({q,a:s.split(";").map(x=>x.trim()).filter(Boolean).map(x=>{const t=+x[0];const parts=x.slice(2).split("|");return{t,name:parts[0],keys:[...new Set(parts.map(norm))]}})}));
+const lev=(a,b)=>{if(Math.abs(a.length-b.length)>2)return 9;let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]==b[j-1]?0:1));p=c}return p[b.length]};
+function match(pr,raw){const k=norm(raw);if(!k)return null;let best=null,bd=9;
+ for(const a of pr.a)for(const key of a.keys){if(key===k)return a;const tol=key.length>=9?2:key.length>=5?1:0;if(!tol)continue;const d=lev(k,key);if(d<=tol&&d<bd){bd=d;best=a}}return best}
+const hash=s=>{let h=2166136261;for(const ch of s)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0};
+const rng=seed=>()=>{seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const raidNo=()=>{const [y,m,d]=today().split("-").map(Number);return Math.round((new Date(y,m-1,d)-new Date(2026,11,8))/864e5)+1};
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const $=id=>document.getElementById(id);
+function show(id){for(const s of["home","play","rev","end"])$(s).classList.toggle("hide",s!==id);const el=$(id);el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop")}
+$("tiers").innerHTML=TIERS.map(t=>`<span style="background:${t.c}">${t.n} ${t.p}</span>`).join("");
+
+// ---------- gun + flavour ----------
+const PRE=[["Dusty","Rusty","Basic","Lukewarm","Sensible"],["Twitchy","Snappy","Spicy","Grumpy","Shiny"],["Feral","Ruthless","Sparkly","Volatile","Cheeky"],["Glorious","Rabid","Unhinged","Majestic","Thunderous"],["Ludicrous","Apocalyptic","Unreasonable","Legend-Wrapped","Face-Melting"],["Cosmic","Mythic-Grade","Impossibly Rare","Glittering","Nobody-Says-That"]];
+const NOUN=["Boomstick","Popper","Hand Cannon","Lead Hose","Spittoon","Kazoo of Doom","Bang-Bang","Repeater","Noisemaker","Slug Thrower","Pew-Pew","Peacemaker"];
+const ELEM=[["Kinetic","#d9d4c7"],["Incendiary","#ff6a1a"],["Shock","#3fb6ff"],["Corrosive","#8fdc2a"],["Cryo","#bfeaff"],["Radiation","#e8ff3a"],["Sarcastic","#ff5ad1"]];
+const FLAV=["Ask nicely. Then pull the trigger.","Smells faintly of skag.","Warranty void if fired.","It's not a phase, mom.","Now with 40% more bullets than strictly necessary.","Do not lick the barrel.","The recoil is emotional.","Assembled by a very tired robot.","Comes with a free sense of superiority.","Reload? Never heard of her.","Points the right way most of the time.","Certified bandit-tested.","You nerd. Truly, deeply, you nerd."];
+const MFR=["Gritwater Armaments","Mulch & Sons Ballistics","Krakbang Industries","Dustbowl Arms Co.","Nana's Artillery Supply","Hexbolt Dynamics","Scrapjaw Ironworks","Sputterfield Ordnance"];
+const TOFLAV=["The chest coughed up a cloud of dust.","Empty. Somebody looted it first.","Just a half-eaten sandwich in here.","The fuse won this round.","A single moth. It looks disappointed in you."];
+function makeGun(ans,tier){const r=rng(hash(ans.name+tier));const pick=a=>a[Math.floor(r()*a.length)];
+ const first=ans.name.replace(/[^\w\s'-]/g,"").split(" ").filter(w=>!/^(the|mr|dr|of|and)$/i.test(w))[0]||"Mystery";
+ return{name:`${pick(PRE[tier])} ${first}-${pick(NOUN)}`,elem:tier?pick(ELEM.slice(1)):ELEM[0],dmg:Math.round((40+tier*55)*(0.8+r()*0.5)),mult:1+Math.floor(r()*tier),
+  rate:+(2+r()*9).toFixed(1),acc:Math.round(45+r()*50),mag:6+Math.floor(r()*40),flav:pick(FLAV),
+  body:110+r()*60,h:30+r()*14,bar:46+r()*50,scope:r()>.4,stock:r()>.35,mag2:r()>.5?"box":"drum",shroud:r()>.5,seed:r()}}
+
+// ---------- canvas scene ----------
+const cv=$("cv"),cx=cv.getContext("2d");let W=0,H=0,DPR=1;
+const rz=()=>{DPR=Math.min(2,window.devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR};
+const ro=new ResizeObserver(rz);ro.observe(cv);
+const RM=matchMedia("(prefers-reduced-motion: reduce)");
+const INK="#120b07";
+let S={mode:"idle",t0:0,tier:-1,gun:null,lid:0,parts:[]};
+const clouds=[{x:.12,y:.16,s:1,v:6},{x:.5,y:.08,s:.7,v:9},{x:.82,y:.26,s:.85,v:5}];
+let tw={x:-80,on:false,next:4},last=0;
+const ol=(w=4.5,c=INK)=>{cx.lineWidth=w*1.55;cx.strokeStyle=c;cx.lineJoin="miter";cx.miterLimit=3;cx.lineCap="butt";cx.stroke()};
+function ng(x,y,rx,ry,n=8,j=.12,rot=0){for(let i=0;i<n;i++){const a=rot+i/n*6.2832,k=1-(i%2)*j;const X=x+Math.cos(a)*rx*k,Y=y+Math.sin(a)*ry*k;i?cx.lineTo(X,Y):cx.moveTo(X,Y)}cx.closePath()}
+function chp(x,y,w,h,r){const c=Math.min(Array.isArray(r)?Math.max(...r):r,Math.abs(w)/2,Math.abs(h)/2)*.85;path([[x+c,y],[x+w-c*.4,y],[x+w,y+c*.6],[x+w,y+h-c],[x+w-c,y+h],[x+c*.5,y+h],[x,y+h-c*.5],[x,y+c]])}
+const path=pts=>{cx.beginPath();pts.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath()};
+function poly(pts,fill,w=4.5){path(pts);cx.fillStyle=fill;cx.fill();if(w)ol(w)}
+function rr(x,y,w,h,r,fill,lw=4.5){chp(x,y,w,h,r);cx.fillStyle=fill;cx.fill();if(lw)ol(lw)}
+function hatch(clip,gap=7,a=.35,ang=-1){cx.save();clip();cx.clip();cx.strokeStyle=`rgba(18,11,7,${Math.min(.7,a+.12)})`;cx.lineWidth=2.6;cx.beginPath();for(let i=-W-H;i<W+H;i+=gap){cx.moveTo(i,0);cx.lineTo(i+H*ang*-1,H)}cx.stroke();cx.restore()}
+function shade(hex,f){const n=parseInt(hex.slice(1),16);const r=n>>16,g=n>>8&255,b=n&255;const m=v=>Math.max(0,Math.min(255,Math.round(f<0?v*(1+f):v+(255-v)*f)));return`rgb(${m(r)},${m(g)},${m(b)})`}
+const eob=t=>{t=Math.min(1,Math.max(0,t));const c=1.9;return 1+(c+1)*(t-1)**3+c*(t-1)**2};
+const isNight=()=>{const th=document.documentElement.dataset.theme;return th==="dark"||(th!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches)};
+const tierCol=(t,time)=>t===5?`hsl(${(time/10)%360},90%,74%)`:TIERS[t].c;
+
+function mesa(x0,x1,top,gy,col,night){const w=x1-x0,inset=w*.12;
+ const pts=[[x0,gy],[x0+inset,top+8],[x0+inset+6,top],[x1-inset-6,top],[x1-inset,top+8],[x1,gy]];
+ poly(pts,col,0);
+ const sh=[[x0+w*.58,top],[x1-inset-6,top],[x1-inset,top+8],[x1,gy],[x0+w*.66,gy]];
+ poly(sh,shade(col,-.28),0);hatch(()=>path(sh),8,night?.3:.28);
+ cx.beginPath();cx.moveTo(x0+inset+4,top+3);cx.lineTo(x0+w*.58,top+3);ol(4,shade(col,.35));
+ for(let k=1;k<4;k++){const yy=top+(gy-top)*k/4;cx.beginPath();cx.moveTo(x0+inset*(1-k/4)+10,yy);cx.lineTo(x0+w*.5,yy+4);ol(2.5,shade(col,-.4))}
+ path(pts);ol(5)}
+function cloud(x,y,s,night){const cs=[[0,0,26],[28,-12,32],[60,0,24],[30,8,22]];
+ for(const [a,b,r] of cs){cx.beginPath();ng(x+a*s,y+b*s,r*s,r*s,9,0.14);ol(9)}
+ for(const [a,b,r] of cs){cx.beginPath();ng(x+a*s,y+b*s,r*s,r*s,9,0.14);cx.fillStyle=night?"#cbb9d6":"#fff8e8";cx.fill()}
+ cx.beginPath();ng(x+30*s,y+18*s,44*s,9*s,10,.08,0);cx.fillStyle=night?"#9d87b2":"#f3cf9e";cx.fill()}
+function cactus(x,y,k){const g="#3f9b45",d="#2c6e32";
+ rr(x-24*k,y-62*k,12*k,30*k,6*k,g,4);rr(x-24*k,y-38*k,26*k,11*k,5*k,g,4);
+ rr(x+12*k,y-74*k,12*k,34*k,6*k,g,4);rr(x+2*k,y-46*k,22*k,11*k,5*k,g,4);
+ rr(x-8*k,y-92*k,18*k,96*k,9*k,g,4.5);
+ cx.fillStyle=d;cx.fillRect(x+3*k,y-84*k,5*k,82*k);
+ cx.strokeStyle=INK;cx.lineWidth=2;for(let i=0;i<6;i++){cx.beginPath();cx.moveTo(x-1*k,y-80*k+i*13*k);cx.lineTo(x-4*k,y-83*k+i*13*k);cx.stroke()}}
+function skull(x,y,k){cx.save();cx.translate(x,y);cx.scale(k,k);
+ poly([[-40,-6],[-20,-10],[-26,-22],[-14,-12]],"#f1e6cf",3.5);poly([[40,-6],[20,-10],[26,-22],[14,-12]],"#f1e6cf",3.5);
+ path([[-18,-14],[18,-14],[12,10],[6,20],[-6,20],[-12,10]]);cx.fillStyle="#f1e6cf";cx.fill();ol(4);
+ cx.fillStyle=INK;cx.beginPath();ng(-8,-4,4,5,10,.08,0);ng(8,-4,4,5,10,.08,0);cx.fill();cx.fillRect(-4,10,2,6);cx.fillRect(2,10,2,6);cx.restore()}
+function tumble(x,y,r,rot){cx.save();cx.translate(x,y);cx.rotate(rot);cx.beginPath();ng(0,0,r,r,9,0.14);cx.fillStyle="#c58a45";cx.fill();ol(3.5);
+ cx.strokeStyle="#6b4219";cx.lineWidth=2;for(let i=0;i<7;i++){cx.beginPath();cx.moveTo(Math.cos(i)*r*.85,Math.sin(i)*r*.85);cx.lineTo(Math.cos(i+2.5)*r*.3,Math.sin(i+2.5)*r*.3);cx.lineTo(Math.cos(i+4)*r*.8,Math.sin(i+4)*r*.8);cx.stroke()}cx.restore()}
+
+function drawGun(g,col,ecol){const L=g.body,h=g.h,b=g.bar;cx.save();cx.translate(-(L+b)/2+18,0);
+ if(g.stock){const st=[[-46,-h/2+2],[2,-h/2+4],[2,h/2-4],[-50,h/2+12],[-56,h/2+6]];poly(st,shade(col,-.3));hatch(()=>path(st),5,.3)}
+ rr(L-10,-h/2+6,b,h*.4,4,"#5a5f66");cx.fillStyle="#8b9199";cx.fillRect(L-6,-h/2+8,b-8,3);
+ if(g.shroud){rr(L-4,-h/2+2,b*.6,h*.52,5,"#3d4146");cx.fillStyle=INK;for(let i=0;i<4;i++){cx.beginPath();ng(L+6+i*b*.13,-h/2+2+h*.26,3,3,8,0.1);cx.fill()}}
+ rr(L+b-16,-h/2+2,18,h*.55,3,"#2d3035");
+ cx.save();cx.shadowColor=ecol;cx.shadowBlur=g.elem[0]=="Kinetic"?0:22;rr(0,-h/2,L,h,9,col,0);cx.restore();
+ cx.fillStyle=shade(col,.55);cx.fillRect(10,-h/2+4,L-20,6);
+ const und=()=>{chp(0,h*.08,L,h*.42,[0,0,9,9])};cx.save();und();cx.clip();cx.fillStyle=shade(col,-.3);cx.fillRect(0,0,L,h);cx.restore();hatch(und,5,.35);
+ chp(0,-h/2,L,h,9);ol(5);
+ cx.beginPath();cx.moveTo(L*.5,-h/2+12);cx.lineTo(L*.5,h*.08);ol(2.5);
+ cx.fillStyle=INK;for(let i=0;i<3;i++)cx.fillRect(L*.62+i*9,-h/2+13,4,h*.28);
+ cx.beginPath();ng(L*.22,-h*.04,7,7,8,0.1);cx.fillStyle=ecol;cx.fill();ol(3);
+ const gp=[[L*.26,h/2-3],[L*.42,h/2-3],[L*.37,h/2+38],[L*.2,h/2+34]];poly(gp,shade(col,-.45));hatch(()=>path(gp),5,.3);
+ cx.beginPath();cx.moveTo(L*.47-10,h/2+4);cx.lineTo(L*.47-6,h/2+16);cx.lineTo(L*.47+8,h/2+16);cx.lineTo(L*.47+10,h/2+4);ol(4);
+ if(g.mag2=="box"){rr(L*.56,h/2-6,20,34,3,"#45494e");cx.fillStyle="#6c7178";cx.fillRect(L*.56+4,h/2,4,22)}
+ else{cx.beginPath();ng(L*.62,h/2+14,17,17,8,0.1);cx.fillStyle="#45494e";cx.fill();ol();cx.beginPath();ng(L*.62,h/2+14,6,6,8,0.1);ol(3)}
+ if(g.scope){rr(L*.32,-h/2-18,L*.42,15,7,"#2d3035");rr(L*.4,-h/2-6,8,8,2,"#2d3035",3);cx.beginPath();ng(L*.74,-h/2-10.5,6,6,8,0.1);cx.fillStyle="#7ff3ee";cx.fill();ol(3);cx.fillStyle="#fff";cx.fillRect(L*.735,-h/2-14,3,3)}
+ cx.restore()}
+
+function pipe(pts,wd){cx.beginPath();pts.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.lineJoin="miter";cx.lineCap="butt";cx.strokeStyle=INK;cx.lineWidth=wd+6;cx.stroke();cx.strokeStyle="#f2b632";cx.lineWidth=wd;cx.stroke();cx.strokeStyle="#ffe08a";cx.lineWidth=wd*.25;cx.stroke()}
+function chest(x,y,w,lid,dx,glow,time){const h=w*.4;cx.save();cx.translate(x+dx,y);
+ const ST="#4f6779",SD="#33475a",SL="#8fb0c4",PK="#d4577f",PKD="#9c2f55",GR="#4cf06a";
+ poly([[-w*.58,h*.48],[w*.66,h*.48],[w*.56,h*.62],[-w*.5,h*.62]],"rgba(18,11,7,.35)",0);
+ const a=lid*2.6,c=Math.cos(a),hl=h*.3,pulse=.6+.4*Math.sin(time/260);
+ // hose coil + post on right end (behind body)
+ const ex=w/2,hp=[[ex-6,-h*.22],[ex+w*.07,-h*.3],[ex+w*.13,-h*.12],[ex+w*.12,h*.22],[ex+w*.04,h*.34],[ex-6,h*.2]];
+ cx.beginPath();hp.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.lineJoin="miter";cx.strokeStyle=INK;cx.lineWidth=h*.17+7;cx.stroke();cx.strokeStyle="#8d989e";cx.lineWidth=h*.17;cx.stroke();
+ cx.setLineDash([3,7]);cx.strokeStyle="#4c565c";cx.stroke();cx.setLineDash([]);cx.strokeStyle="#c3ccd1";cx.lineWidth=2.5;cx.stroke();
+ rr(ex+w*.1,-h*.42,w*.035,h*.9,2,"#7b858c",4);cx.strokeStyle=INK;cx.lineWidth=2;for(let i=0;i<9;i++){cx.beginPath();cx.moveTo(ex+w*.1,-h*.38+i*h*.09);cx.lineTo(ex+w*.135,-h*.34+i*h*.09);cx.stroke()}
+ poly([[ex+w*.05,h*.44],[ex+w*.18,h*.44],[ex+w*.16,h*.52],[ex+w*.06,h*.52]],"#3a454d",4);
+ if(c<0){poly([[-w/2+8,-h/2+2],[w/2-8,-h/2+2],[w/2-14,-h/2-12],[-w/2+14,-h/2-12]],"#140d0a",4);
+  cx.save();cx.globalAlpha=Math.min(1,lid*1.4);cx.shadowColor=glow;cx.shadowBlur=26;cx.fillStyle=glow;cx.fillRect(-w/2+22,-h/2-9,w-44,7);cx.restore();
+  const ih=hl*-c*1.3,top=-h/2-12-ih,inner=[[-w/2+4,-h/2-12],[w/2-4,-h/2-12],[w/2-w*.05,top],[-w/2+w*.05,top]];poly(inner,SD);hatch(()=>path(inner),6,.4);
+  cx.fillStyle=PKD;cx.fillRect(-w/2+w*.05,top-6,w-w*.1,6)}
+ // body
+ const body=[[-w/2,-h*.32],[-w/2+w*.03,-h/2],[w/2-w*.03,-h/2],[w/2,-h*.32],[w/2,h*.3],[w/2-w*.04,h/2],[w*.08,h/2],[w*.05,h*.42],[-w*.12,h*.42],[-w*.15,h/2],[-w/2+w*.04,h/2],[-w/2,h*.3]];
+ poly(body,ST);
+ // windows with pipes
+ const win=(x0,x1,y0,y1,pp)=>{const g=[[x0+8,y0],[x1,y0],[x1,y1-8],[x1-8,y1],[x0,y1],[x0,y0+8]];poly(g,"#1f3a45",0);
+  cx.save();path(g);cx.clip();for(const p of pp)pipe(p.map(([u,v])=>[x0+(x1-x0)*u,y0+(y1-y0)*v]),Math.max(6,h*.07));
+  cx.strokeStyle="#7a6cff";cx.lineWidth=2;cx.beginPath();cx.moveTo(x0+(x1-x0)*.15,y1);cx.lineTo(x0+(x1-x0)*.2,y0+(y1-y0)*.4);cx.lineTo(x0+(x1-x0)*.55,y0+(y1-y0)*.55);cx.stroke();
+  cx.fillStyle="rgba(200,240,255,.18)";path([[x0+(x1-x0)*.55,y0],[x0+(x1-x0)*.75,y0],[x0+(x1-x0)*.45,y1],[x0+(x1-x0)*.25,y1]]);cx.fill();cx.restore();path(g);ol(4.5)};
+ win(-w*.47,-w*.24,h*.0,h*.4,[[[0,.3],[.6,.3],[.6,.75],[1.1,.75]],[[-.1,.85],[.35,.85]]]);
+ win(w*.02,w*.44,h*.02,h*.4,[[[-.1,.25],[.75,.25],[.75,.7],[1.1,.7]],[[.35,.25],[.35,.95]],[[-.1,.8],[.2,.8]]]);
+ win(w*.04,w*.4,-h*.38,-h*.12,[[[-.1,.5],[1.1,.5]]]);
+ win(-w*.47,-w*.25,-h*.38,-h*.12,[[[-.1,.55],[1.1,.55]]]);
+ // plate seams
+ cx.strokeStyle=INK;cx.lineWidth=3;for(const [a1,b1,a2,b2] of[[-w/2,-h*.06,w/2,-h*.06],[-w*.22,-h/2,-w*.22,h*.42],[0,-h/2,0,h*.42],[w*.46,-h/2,w*.46,h*.5]]){cx.beginPath();cx.moveTo(a1,b1);cx.lineTo(a2,b2);cx.stroke()}
+ cx.beginPath();cx.moveTo(-w/2+w*.03,-h/2+4);cx.lineTo(w*.3,-h/2+4);ol(2.5,SL);
+ // control panel
+ poly([[-w*.21,-h*.42],[-w*.015,-h*.42],[-w*.015,h*.3],[-w*.21,h*.3]],"#26323b",4);
+ const scr=[[-w*.195,-h*.36],[-w*.115,-h*.36],[-w*.115,-h*.1],[-w*.195,-h*.1]];poly(scr,"#1d7a33",4);
+ cx.save();path(scr);cx.clip();cx.strokeStyle="#0f4a1c";cx.lineWidth=1.5;for(let i=1;i<5;i++){cx.beginPath();cx.moveTo(-w*.195+i*w*.016,-h*.36);cx.lineTo(-w*.195+i*w*.016,-h*.1);cx.moveTo(-w*.195,-h*.36+i*h*.052);cx.lineTo(-w*.115,-h*.36+i*h*.052);cx.stroke()}
+ const sw=((time/1600)%1);cx.fillStyle=GR;cx.globalAlpha=.8;cx.fillRect(-w*.195+sw*w*.08-3,-h*.36,5,h*.26);cx.globalAlpha=1;cx.restore();
+ for(let r=0;r<3;r++)for(let q=0;q<3;q++){cx.fillStyle="#efeae0";cx.fillRect(-w*.095+q*w*.024,-h*.33+r*h*.07,w*.018,h*.05);cx.strokeStyle=INK;cx.lineWidth=2;cx.strokeRect(-w*.095+q*w*.024,-h*.33+r*h*.07,w*.018,h*.05)}
+ for(let r=0;r<3;r++){cx.fillStyle="#d9412c";cx.fillRect(-w*.195+r*w*.03,-h*.03,w*.02,h*.05);cx.strokeRect(-w*.195+r*w*.03,-h*.03,w*.02,h*.05)}
+ for(let r=0;r<3;r++){poly([[-w*.19+r*w*.06,h*.12],[-w*.17+r*w*.06,h*.1],[-w*.155+r*w*.06,h*.14],[-w*.175+r*w*.06,h*.17]],"#b8322a",2.5)}
+ // worn pink paint
+ for(const pk of[[[-w*.24,-h*.46],[-w*.2,-h*.47],[-w*.18,-h*.4],[-w*.21,-h*.34],[-w*.23,-h*.38]],[[-w*.02,-h*.44],[w*.03,-h*.45],[w*.01,-h*.36],[-w*.02,-h*.3]],[[-w*.22,h*.05],[-w*.2,h*.02],[-w*.19,h*.12],[-w*.22,h*.16]]])poly(pk,PK,2.5);
+ // cel shadow on right end
+ const sh=[[w*.46,-h/2],[w/2-w*.03,-h/2],[w/2,-h*.32],[w/2,h*.3],[w/2-w*.04,h/2],[w*.46,h/2]];poly(sh,SD,0);hatch(()=>path(sh),6,.45);
+ const bt=[[-w/2,h*.2],[w/2,h*.2],[w/2,h*.3],[w/2-w*.04,h/2],[w*.08,h/2],[w*.05,h*.42],[-w*.12,h*.42],[-w*.15,h/2],[-w/2+w*.04,h/2],[-w/2,h*.3]];hatch(()=>path(bt),7,.25);
+ path(body);ol(5.5);
+ // green indicator lights
+ cx.save();cx.shadowColor=GR;cx.shadowBlur=10*pulse;for(const lx of[-w*.42,w*.1,w*.27])poly([[lx,-h*.47],[lx+w*.07,-h*.47],[lx+w*.06,-h*.41],[lx+w*.01,-h*.41]],GR,3);cx.restore();
+ // lid
+ if(c>0){const fh=hl*c,top=-h/2-fh,lf=[[-w/2+w*.01,-h/2],[w/2-w*.01,-h/2],[w/2-w*.04,top],[-w/2+w*.04,top]];
+  // spikes along back edge
+  const sp=[[-.42,.9],[-.36,.6],[-.12,1],[-.05,.7],[.12,.8],[.26,1.05],[.33,.7],[.42,.95]];
+  for(const [u,k] of sp){const bx=u*w,sh2=h*.38*k*(.4+.6*c);poly([[bx-w*.018,top+2],[bx+w*.018,top+2],[bx+w*.004,top-sh2]],"#1a1a1d",3.5);poly([[bx-w*.004,top-sh2*.75],[bx+w*.009,top-sh2*.75],[bx+w*.004,top-sh2]],u>.3?"#c46a3a":"#4a4a50",0)}
+  poly(lf,PK);
+  if(fh>6){const ls=[[w*.2,-h/2],[w/2-w*.01,-h/2],[w/2-w*.04,top],[w*.22,top]];poly(ls,PKD,0);hatch(()=>path(ls),6,.4);
+   for(const st of[[[-w*.3,top+fh*.2],[-w*.22,top+fh*.15],[-w*.2,top+fh*.6],[-w*.28,top+fh*.7]],[[w*.05,top+fh*.3],[w*.12,top+fh*.25],[w*.1,top+fh*.8]],[[-w*.46,top+fh*.5],[-w*.4,top+fh*.4],[-w*.41,top+fh*.9]]])poly(st,"#7d8f9c",2.5);
+   cx.strokeStyle=INK;cx.lineWidth=2.5;for(let i=0;i<4;i++){cx.beginPath();cx.moveTo(-w*.08,top+fh*(.25+i*.15));cx.lineTo(w*.06,top+fh*(.25+i*.15));cx.stroke()}
+   cx.beginPath();cx.moveTo(-w/2+w*.05,top+4);cx.lineTo(w*.18,top+4);ol(2.5,"#ff9cbc")}
+  path(lf);ol(5.5);
+  cx.save();cx.globalAlpha=pulse;cx.shadowColor=glow;cx.shadowBlur=18;cx.fillStyle=glow;cx.fillRect(-w/2+w*.04,-h/2-3,w-w*.08,6);cx.restore()}
+ cx.restore()}
+
+function burst(x,y,tier,empty){const n=RM.matches?0:empty?14:18+tier*12;const col=empty?null:TIERS[tier].c;
+ for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random()-.5)*2.6,sp=(empty?60:180)+Math.random()*(empty?80:330);
+  S.parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1+Math.random()*.8,age:0,r:empty?10+Math.random()*14:3+Math.random()*5,c:empty?"#b9ada0":[col,"#fff","#ffd43b"][i%3],k:empty?"dust":i%2?"star":"sq",rot:Math.random()*6})}}
+function star(r){cx.beginPath();for(let i=0;i<10;i++){const rad=i%2?r*.45:r;cx.lineTo(Math.cos(i*Math.PI/5)*rad,Math.sin(i*Math.PI/5)*rad)}cx.closePath()}
+
+function frame(t){requestAnimationFrame(frame);if(!W)return;const dt=Math.min(.05,(t-last)/1000||0);last=t;cx.setTransform(DPR,0,0,DPR,0,0);
+ const night=isNight(),mo=RM.matches?0:1;
+ const sky=cx.createLinearGradient(0,0,0,H);sky.addColorStop(0,night?"#2c1636":"#ff9440");sky.addColorStop(.7,night?"#8a3b35":"#ffd774");cx.fillStyle=sky;cx.fillRect(0,0,W,H);
+ const sx=W*.8,sy=H*.24,sr=Math.min(W,H)*.12;
+ cx.save();cx.translate(sx,sy);cx.rotate(t/12000*mo);cx.fillStyle=night?"rgba(255,240,220,.08)":"rgba(255,255,255,.22)";for(let i=0;i<12;i++){cx.rotate(Math.PI/6);cx.beginPath();cx.moveTo(0,0);cx.lineTo(W,-W*.09);cx.lineTo(W,W*.09);cx.fill()}cx.restore();
+ cx.beginPath();ng(sx,sy,sr*1.08,sr*1.08,22,.2,t/9000*(RM.matches?0:1));cx.fillStyle=night?"#efe3c9":"#fff1a8";cx.fill();ol(5);
+ cx.beginPath();cx.moveTo(sx-sr*.62,sy+sr*.1);cx.lineTo(sx-sr*.55,sy-sr*.35);cx.lineTo(sx-sr*.2,sy-sr*.62);ol(4,night?"#fff":"#fffbe0");
+ if(night){cx.beginPath();ng(sx-sr*.3,sy+sr*.2,sr*.18,sr*.18,8,0.1);ol(3,"#c9b896");}
+ for(const c of clouds){c.x+=c.v*dt*mo/W;if(c.x>1.15)c.x=-.2;cloud(c.x*W,c.y*H,c.s*Math.min(1,W/700),night)}
+ const gy=H*.7;
+ const far=night?"#6a3442":"#ee9e5d";
+ poly([[W*.3,gy],[W*.34,gy-H*.16],[W*.5,gy-H*.17],[W*.55,gy]],far,4);
+ mesa(-W*.06,W*.3,gy-H*.36,gy,night?"#7a3a2c":"#dc6c33",night);
+ mesa(W*.56,W*.82,gy-H*.22,gy,night?"#6b3226":"#c95a28",night);
+ mesa(W*.78,W*1.1,gy-H*.44,gy,night?"#7a3a2c":"#dc6c33",night);
+ cx.fillStyle=night?"#7d4a2c":"#f1b55a";cx.fillRect(0,gy,W,H-gy);
+ cx.fillStyle=night?"#6a3d24":"#e29f45";cx.fillRect(0,gy+(H-gy)*.55,W,H);hatch(()=>{cx.beginPath();cx.rect(0,gy+(H-gy)*.55,W,H)},9,.18,-1.6);
+ cx.beginPath();cx.moveTo(0,gy);cx.lineTo(W,gy);ol(5);
+ cx.strokeStyle=INK;cx.lineWidth=2.5;for(let i=0;i<9;i++){const xx=(i*137+40)%W,yy=gy+14+(i*29)%(H-gy-20);cx.beginPath();cx.moveTo(xx,yy);cx.lineTo(xx+14,yy+5);cx.lineTo(xx+26,yy+1);cx.lineTo(xx+40,yy+7);cx.stroke()}
+ const k=Math.min(1.1,H/380);
+ cactus(W*.1,gy+H*.16,k);skull(W*.88,gy+H*.18,k*.8);
+ for(const [rx,ry,rs] of[[.27,.12,1],[.68,.2,.7],[.95,.08,.8]]){const x0=W*rx,y0=gy+H*ry,s=14*rs*k;poly([[x0-s,y0],[x0-s*.6,y0-s*.8],[x0+s*.5,y0-s],[x0+s,y0]],night?"#8c7a6c":"#b9a58c",4)}
+ // tumbleweed
+ if(mo){tw.next-=dt;if(!tw.on&&tw.next<=0&&S.mode=="idle"){tw.on=true;tw.x=-60}
+  if(tw.on){tw.x+=120*dt;const bounce=Math.abs(Math.sin(tw.x/40))*18;tumble(tw.x,gy+H*.2-bounce,18*k,tw.x/18);if(tw.x>W+60){tw.on=false;tw.next=7+Math.random()*6}}}
+ // chest + effects
+ const cw=Math.min(W*(W<500?.66:.52),330*Math.max(k,.8)),chx=W*.47,chy=gy+cw*.06;const age=(t-S.t0)/1000;
+ let lid=0,dx=0,hop=0,glow="#4cf06a";
+ if(S.mode=="idle"){const ph=(t/1000)%3.2;hop=mo&&ph<.3?Math.sin(ph/.3*Math.PI)*8:0}
+ else{glow=S.empty?"#888":tierCol(S.tier,t);
+  const T1=mo?.5:0;if(age<T1)dx=Math.sin(age*70)*7*(1-age/T1);
+  lid=S.empty?Math.min(.62,eob((age-T1)/.45)*.62):eob((age-T1)/.4);
+  if(!S.burst&&age>=T1){S.burst=true;burst(chx,chy-cw*.3,S.tier,S.empty);fx(S.tier,S.empty)}}
+ if(S.mode=="open"&&!S.empty&&age>(mo?.5:0)){const col=tierCol(S.tier,t),a=Math.min(1,(age-.5)*3);
+  cx.save();cx.translate(chx,chy-cw*.6);cx.rotate(t/2600*mo);cx.globalAlpha=.32*a;cx.fillStyle=col;const nr=8+S.tier*2;
+  for(let i=0;i<nr;i++){cx.rotate(Math.PI*2/nr);cx.beginPath();cx.moveTo(0,0);cx.lineTo(W,-W*.07);cx.lineTo(W,W*.07);cx.fill()}cx.restore();
+  const g=cx.createLinearGradient(0,0,0,chy);g.addColorStop(0,"rgba(255,255,255,0)");g.addColorStop(1,col);cx.globalAlpha=.6*a;cx.fillStyle=g;const bw=cw*.42*(1+.08*Math.sin(t/160)*mo);cx.fillRect(chx-bw/2,0,bw,chy-cw*.2);cx.globalAlpha=1}
+ chest(chx,chy-hop,cw,lid,dx,glow,t);
+ if(S.mode=="open"&&!S.empty&&age>(mo?.55:0)){const ga=age-(mo?.55:0);const sc=Math.min(W/680,H/400)*eob(ga/.5);const yy=chy-cw*.42-Math.min(H*.2,cw*.3)*eob(ga/.6)+Math.sin(t/420)*7*mo;
+  cx.save();cx.translate(chx,yy);cx.rotate(Math.sin(t/900)*.06*mo-.04);cx.scale(Math.max(.01,sc),Math.max(.01,sc));drawGun(S.gun,tierCol(S.tier,t),S.gun.elem[1]);cx.restore();
+  if(S.tier>=3&&mo)for(let i=0;i<5;i++){const ph=(t/700+i*1.3)%1;cx.save();cx.translate(chx+Math.cos(i*2.4)*cw*.6,yy+Math.sin(i*1.7)*40);cx.scale(1-ph,1-ph);star(9);cx.fillStyle="#fff";cx.fill();ol(2.5);cx.restore()}}
+ // particles
+ for(const p of S.parts){p.age+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.k=="dust"?-30:620)*dt;p.vx*=.99;p.rot+=dt*6;const l=1-p.age/p.life;if(l<=0)continue;
+  cx.save();cx.globalAlpha=Math.min(1,l*1.5);cx.translate(p.x,p.y);cx.rotate(p.rot);
+  if(p.k=="dust"){cx.beginPath();ng(0,0,p.r*(1.4-l*.4),p.r*(1.4-l*.4),8,0.1);cx.fillStyle=p.c;cx.fill();ol(3)}
+  else if(p.k=="star"){star(p.r*1.6);cx.fillStyle=p.c;cx.fill();ol(2)}else{cx.beginPath();cx.rect(-p.r,-p.r,p.r*2,p.r*2);cx.fillStyle=p.c;cx.fill();ol(2)}cx.restore()}
+ S.parts=S.parts.filter(p=>p.age<p.life);
+ if(S.mode=="open"&&S.empty&&age>.6&&mo){const ma=age-.6,mx=chx+Math.sin(ma*5)*30+ma*20,my=chy-cw*.4-ma*45;if(my>-20){cx.save();cx.translate(mx,my);const fl=Math.abs(Math.sin(t/60));
+  cx.fillStyle="#d8cdbd";cx.beginPath();ng(-7,0,9,6*fl+1,10,.08,-.4);ng(7,0,9,6*fl+1,10,.08,.4);cx.fill();ol(2.5);cx.beginPath();ng(0,1,3,6,10,.08,0);cx.fillStyle="#6b5a48";cx.fill();ol(2);cx.restore()}}
+}
+requestAnimationFrame(frame);
+
+// ---------- sound + screen fx ----------
+let ac=null;function beep(f,d=.12,type="square",v=.06,when=0){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t0=ac.currentTime+when;o.type=type;o.frequency.setValueAtTime(f,t0);g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g).connect(ac.destination);o.start(t0);o.stop(t0+d)}catch(e){}}
+function fx(tier,empty){const pow=$("pow");pow.textContent=empty?"PFFT.":TIERS[tier].w;pow.style.color=empty?"#cfc4b6":TIERS[tier].c;
+ pow.style.setProperty("--r",(Math.random()*14-9)+"deg");pow.style.left=(2+Math.random()*8)+"%";pow.classList.remove("go");void pow.offsetWidth;pow.classList.add("go");
+ if(empty){beep(160,.35,"sawtooth",.05);beep(110,.4,"sawtooth",.04,.12);return}
+ if(tier>=2){const f=$("flash");f.classList.remove("go");void f.offsetWidth;f.classList.add("go")}
+ if(tier>=4){const s=$("stage");s.classList.remove("quake");void s.offsetWidth;s.classList.add("quake")}
+ beep(90,.25,"square",.07);for(let i=0;i<=tier;i++)beep(392*Math.pow(1.19,i*1.5),.2,"triangle",.08,.08+i*.09)}
+
+// ---------- game ----------
+const TIME=15;let G=null,timer=null,shown=0;
+function hud(){const tgt=G.score,from=shown,t0=performance.now();const step=n=>{const k=Math.min(1,(n-t0)/600);shown=Math.round(from+(tgt-from)*k);$("hudScore").textContent=shown+" pts";if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function order(r){return PROMPTS.map((p,i)=>[r(),i]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
+function start(mode){const qs=mode=="daily"?order(rng(hash("bdl"+today()))).slice(0,7):order(rng(Date.now()>>>0));
+ G={mode,qs,i:0,score:0,lives:3,log:[]};shown=0;$("hudMode").textContent=mode=="daily"?`Daily raid #${raidNo()}`:"Endless mode";next(true)}
+function next(first){if(!first)G.i++;
+ if(G.mode=="daily"&&G.i>=7)return finish();
+ if(G.mode=="endless"&&G.lives<=0)return finish();
+ if(G.i>=G.qs.length)G.qs=G.qs.concat(order(rng(Date.now()>>>0)));
+ const p=PROMPTS[G.qs[G.i]];S={mode:"idle",t0:0,tier:-1,gun:null,parts:[],empty:false};
+ $("qText").textContent=p.q;$("qNum").textContent=G.mode=="daily"?`Prompt ${G.i+1} of 7`:`Prompt ${G.i+1}`;
+ $("lives").textContent=G.mode=="endless"?"Lives "+"■".repeat(G.lives)+"□".repeat(3-G.lives):"";
+ $("msg").textContent="";$("ans").value="";hud();show("play");$("ans").focus();
+ G.end=performance.now()+TIME*1000;clearInterval(timer);timer=setInterval(tick,100);tick()}
+function tick(){const left=Math.max(0,(G.end-performance.now())/1000);$("fuse").style.width=(left/TIME*100)+"%";$("tLeft").textContent=Math.ceil(left);$("fuseBox").classList.toggle("hot",left<5);if(left<=0)resolve(null,"Time's up")}
+function resolve(a,why){clearInterval(timer);const p=PROMPTS[G.qs[G.i]];S={mode:"open",t0:performance.now(),tier:a?a.t:-1,gun:null,parts:[],empty:!a,burst:false};
+ const lh=$("lHead");lh.classList.toggle("pearl",!!a&&a.t==5);
+ if(a){const g=makeGun(a,a.t);S.gun=g;G.score+=TIERS[a.t].p;G.log.push({q:p.q,a:a.name,t:a.t});
+  lh.style.background=TIERS[a.t].c;$("rTier").textContent=TIERS[a.t].n;$("rPts").textContent="+"+TIERS[a.t].p;
+  $("rGun").textContent=g.name;$("rFlav").textContent=g.flav;const r2=rng(hash(a.name));$("rMfr").textContent=`${MFR[Math.floor(r2()*MFR.length)]} · Serial ${"ABCDEFGHJKLMNPRSTWXZ"[Math.floor(r2()*20)]}${"ABCDEFGHJKLMNPRSTWXZ"[Math.floor(r2()*20)]}-${1000+Math.floor(r2()*9000)}`;$("rStamp").textContent=["Barely legal","Field tested","Bandit approved","Hazard pay","Do not drop","Absolutely illegal"][a.t];$("rStamp").classList.remove("hide");
+  $("rLine").innerHTML=`You said <b></b>.<span class="elem"></span>`;$("rLine").querySelector("b").textContent=a.name;const el=$("rLine").querySelector(".elem");el.textContent=g.elem[0];el.style.background=g.elem[1];
+  const rows=[["Damage",Math.min(100,g.dmg/3.6),g.dmg+(g.mult>1?"×"+g.mult:"")],["Fire rate",g.rate*9,g.rate],["Accuracy",g.acc,g.acc+"%"],["Magazine",g.mag*2.2,g.mag]];
+  $("rStats").innerHTML=rows.map(r=>`<div class="st"><span>${r[0]}</span><b><i style="background:${TIERS[a.t].c}" data-w="${r[1]}"></i></b><em>${r[2]}</em></div>`).join("");$("rStats").classList.remove("hide");
+  setTimeout(()=>{for(const i of $("rStats").querySelectorAll("i"))i.style.width=i.dataset.w+"%"},350)}
+ else{if(G.mode=="endless")G.lives--;G.log.push({q:p.q,a:null,t:-1});
+  lh.style.background="#b9b2a8";$("rMfr").textContent="Inspection report";$("rStamp").textContent="Empty";$("rStamp").classList.remove("hide");$("rTier").textContent="Empty chest";$("rPts").textContent="+0";$("rGun").textContent=why+".";$("rFlav").textContent=TOFLAV[G.i%TOFLAV.length];$("rLine").textContent="";$("rStats").classList.add("hide")}
+ const rare=p.a.filter(x=>x!==a).sort((x,y)=>y.t-x.t).slice(0,3).map(x=>`${x.name} (${TIERS[x.t].n})`);
+ $("rRare").textContent=`${p.a.length} answers on the list. Rarest drops: ${rare.join(", ")}.`;
+ const lastQ=(G.mode=="daily"&&G.i>=6)||(G.mode=="endless"&&G.lives<=0);$("bNext").textContent=lastQ?"See results":"Next prompt";
+ hud();show("rev");$("bNext").focus({preventScroll:true})}
+function shareText(){const g=G.log.map(l=>l.t<0?"⬛":TIERS[l.t].e).join("");
+ return G.mode=="daily"?`Borderlandillion raid #${raidNo()}: ${G.score}/700\n${g}`:`Borderlandillion endless: ${G.score} pts over ${G.log.length} prompts\n${g}`}
+function finish(){clearInterval(timer);S={mode:"idle",t0:0,tier:-1,gun:null,parts:[],empty:false};
+ $("eTitle").textContent=G.mode=="daily"?`Daily raid #${raidNo()} complete`:"Out of lives";
+ $("eScore").innerHTML=G.score+(G.mode=="daily"?"<small>out of 700</small>":"<small>points</small>");
+ const best=G.log.reduce((m,l)=>Math.max(m,l.t),-1);
+ $("eSub").textContent=best<0?"Not a single gun. The bandits are laughing at you.":best>=4?`Best drop: ${TIERS[best].n}. Certified deep-lore goblin.`:`Best drop: ${TIERS[best].n}. Dig deeper next time, vault rookie.`;
+ $("eLog").innerHTML=G.log.map(()=>`<div><b></b><span></span><strong></strong></div>`).join("");
+ [...$("eLog").children].forEach((d,i)=>{const l=G.log[i];d.querySelector("b").style.background=l.t<0?"#3a3330":TIERS[l.t].c;d.querySelector("span").textContent=l.q+": "+(l.a||"no answer");d.querySelector("strong").textContent="+"+(l.t<0?0:TIERS[l.t].p)});
+ $("share").textContent=shareText();$("eNote").textContent="";
+ if(G.mode=="daily")store.set("bdl-daily-"+today(),{score:G.score,log:G.log});
+ else{const b=store.get("bdl-best")||0;if(G.score>b){store.set("bdl-best",G.score);$("eNote").textContent="New endless best!"}else $("eNote").textContent="Endless best: "+b}
+ show("end")}
+
+$("f").addEventListener("submit",e=>{e.preventDefault();if(!G||$("play").classList.contains("hide"))return;const v=$("ans").value;if(!v.trim())return;
+ const a=match(PROMPTS[G.qs[G.i]],v);if(a)resolve(a);else{beep(180,.1);const m=$("msg");m.className="msg no";m.textContent=`Nope! "${v.trim()}" isn't on the list. Check the spelling or try another.`;const i=$("ans");i.classList.remove("shake");void i.offsetWidth;i.classList.add("shake");i.select()}});
+$("bSkip").onclick=()=>resolve(null,"You gave up");
+$("bNext").onclick=()=>next();
+$("bDaily").onclick=()=>{const done=store.get("bdl-daily-"+today());if(done){G={mode:"daily",score:done.score,log:done.log};shown=0;$("hudMode").textContent=`Daily raid #${raidNo()}`;hud();finish();$("eNote").textContent="You already ran today's raid. A new one unlocks at midnight.";return}start("daily")};
+$("bEndless").onclick=$("bEndless2").onclick=()=>start("endless");
+$("bHome").onclick=()=>{show("home");homeNote()};
+$("bCopy").onclick=async()=>{try{await navigator.clipboard.writeText(shareText());$("eNote").textContent="Copied. Go brag."}catch(e){$("eNote").textContent="Couldn't copy here. Select the text above instead."}};
+function homeNote(){const d=store.get("bdl-daily-"+today()),b=store.get("bdl-best");$("homeNote").textContent=(d?`Today's raid: ${d.score}/700. `:"")+(b?`Endless best: ${b}.`:"")}
+homeNote();
+}
+</script>
+</body>
+</html>
