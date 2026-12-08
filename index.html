@@ -138,6 +138,19 @@ footer{margin-top:28px;font-size:15px;font-weight:400;color:var(--ink);backgroun
 .chip.score{background-image:linear-gradient(100deg,#0000 60%,#0000002a 60%)}
 .panel b,.q,.lbody h3,.wanted,.logo{letter-spacing:.03em}
 b,strong{font-weight:400}
+
+.nf{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+.lbtop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{font:400 17px/1 var(--f);letter-spacing:.03em;padding:10px 14px;min-height:44px;border:4px solid var(--line);background:var(--well);color:var(--ink);cursor:pointer;box-shadow:4px 4px 0 var(--line)}
+.tabs button.on{background:#ffd43b;color:#120b07}
+.board{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:6px;counter-reset:r}
+.board li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 10px;border:4px solid var(--line);background:var(--well);counter-increment:r}
+.board li::before{content:counter(r);font:400 22px/1 var(--f);text-align:center}
+.board li:nth-child(1){background:#ffd43b;color:#120b07}.board li:nth-child(2){background:#dfe6ec;color:#120b07}.board li:nth-child(3){background:#e9a46a;color:#120b07}
+.board li.me{outline:4px solid var(--cy);outline-offset:2px}
+.board b{font:400 22px/1 var(--f);font-variant-numeric:tabular-nums}
+.board span{overflow-wrap:anywhere}.board small{display:block;opacity:.7;font-size:14px}
 @media (max-width:600px){
  .stamp{position:static;display:inline-block;margin:4px 0 8px;transform:rotate(-3deg)}
  .stage,.card{box-shadow:8px 8px 0 var(--line)}
@@ -204,12 +217,24 @@ b,strong{font-weight:400}
   <div class="scorebox"><div class="burst"><span id="eScore">0</span></div><p class="verdict" id="eSub"></p></div>
   <div class="log" id="eLog"></div>
   <pre id="share"></pre>
+  <form id="nf" class="nf" autocomplete="off">
+    <input type="text" id="nick" maxlength="16" placeholder="Nickname for the leaderboard" aria-label="Nickname">
+    <button class="btn yl" type="submit" id="bPost">Post score</button>
+  </form>
+  <p class="msg small" id="lbMsg" aria-live="polite"></p>
   <div class="row">
     <button class="btn cy" id="bCopy">Copy result</button>
     <button class="btn yl" id="bEndless2">Play endless mode</button>
     <button class="btn alt" id="bHome">Back to camp</button>
   </div>
   <p class="msg small" id="eNote"></p>
+</section>
+
+<section class="card" id="lb">
+  <div class="lbtop"><p class="q" style="margin:0">Leaderboard</p>
+  <div class="tabs" role="tablist"><button type="button" class="on" data-b="today">Today's raid</button><button type="button" data-b="all">All-time raids</button><button type="button" data-b="endless">Endless</button></div></div>
+  <ol class="board" id="board"></ol>
+  <p class="msg small" id="lbNote"></p>
 </section>
 
 <footer><b>Unofficial fan game, not affiliated with Gearbox or 2K.</b> Borderlands is a trademark of its owners; Krillion is a separate game this one is inspired by. Rarity is a hand-made estimate of how obscure each answer is, not live player data.</footer>
@@ -350,7 +375,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth
 const raidNo=()=>{const [y,m,d]=today().split("-").map(Number);return Math.round((new Date(y,m-1,d)-new Date(2026,11,8))/864e5)+1};
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
-function show(id){for(const s of["home","play","rev","end"])$(s).classList.toggle("hide",s!==id);const el=$(id);el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop")}
+function show(id){for(const s of["home","play","rev","end"])$(s).classList.toggle("hide",s!==id);$("lb").classList.toggle("hide",id!=="home"&&id!=="end");if(id==="home"||id==="end")loadBoard();const el=$(id);el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop")}
 $("tiers").innerHTML=TIERS.map(t=>`<span style="background:${t.c}">${t.n} ${t.p}</span>`).join("");
 
 // ---------- gun + flavour ----------
@@ -600,7 +625,7 @@ function finish(){clearInterval(timer);S={mode:"idle",t0:0,tier:-1,gun:null,part
  $("share").textContent=shareText();$("eNote").textContent="";
  if(G.mode=="daily")store.set("bdl-daily-"+today(),{score:G.score,log:G.log});
  else{const b=store.get("bdl-best")||0;if(G.score>b){store.set("bdl-best",G.score);$("eNote").textContent="New endless best!"}else $("eNote").textContent="Endless best: "+b}
- show("end")}
+ show("end");postState()}
 
 $("f").addEventListener("submit",e=>{e.preventDefault();if(!G||$("play").classList.contains("hide"))return;const v=$("ans").value;if(!v.trim())return;
  const a=match(PROMPTS[G.qs[G.i]],v);if(a)resolve(a);else{beep(180,.1);const m=$("msg");m.className="msg no";m.textContent=`Nope! "${v.trim()}" isn't on the list. Check the spelling or try another.`;const i=$("ans");i.classList.remove("shake");void i.offsetWidth;i.classList.add("shake");i.select()}});
@@ -612,6 +637,39 @@ $("bHome").onclick=()=>{show("home");homeNote()};
 $("bCopy").onclick=async()=>{try{await navigator.clipboard.writeText(shareText());$("eNote").textContent="Copied. Go brag."}catch(e){$("eNote").textContent="Couldn't copy here. Select the text above instead."}};
 function homeNote(){const d=store.get("bdl-daily-"+today()),b=store.get("bdl-best");$("homeNote").textContent=(d?`Today's raid: ${d.score}/700. `:"")+(b?`Endless best: ${b}.`:"")}
 homeNote();
+// ---------- online leaderboard (Supabase REST) ----------
+const SB="https://suvpphqobkaigmhauhdk.supabase.co/rest/v1/scores",SBK="sb_publishable_NR734F5iFus-SepuvNkpoQ_pShnsdFc";
+const ONLINE=/(^|\.)borderlandillion\.io$|github\.io$|^localhost$/.test(location.hostname);
+let boardTab="today",lastPosted=null;
+async function sb(q,opt={}){const r=await fetch(SB+(q?"?"+q:""),{...opt,headers:{apikey:SBK,"Content-Type":"application/json",...(opt.headers||{})}});if(!r.ok)throw new Error("HTTP "+r.status);return opt.method==="POST"?null:r.json()}
+async function loadBoard(){const ol=$("board"),note=$("lbNote");
+ for(const b of document.querySelectorAll(".tabs button"))b.classList.toggle("on",b.dataset.b===boardTab);
+ if(!ONLINE){ol.innerHTML="";note.textContent="The online leaderboard works on borderlandillion.io.";return}
+ note.textContent="Loading…";
+ const q=boardTab==="today"?`select=name,score,day&mode=eq.daily&day=eq.${today()}&order=score.desc,created_at.asc&limit=20`
+  :boardTab==="all"?"select=name,score,day&mode=eq.daily&order=score.desc,created_at.asc&limit=20"
+  :"select=name,score,prompts&mode=eq.endless&order=score.desc,created_at.asc&limit=20";
+ try{const rows=await sb(q);ol.innerHTML=rows.map(()=>"<li><span></span><b></b></li>").join("");
+  [...ol.children].forEach((li,i)=>{const r=rows[i];const sp=li.querySelector("span");sp.textContent=r.name;
+   if(boardTab!=="today"){const sm=document.createElement("small");sm.textContent=boardTab==="all"?"Raid "+r.day:r.prompts+" prompts";sp.appendChild(sm)}
+   li.querySelector("b").textContent=r.score;if(lastPosted&&lastPosted.name===r.name&&lastPosted.score===r.score)li.classList.add("me")});
+  note.textContent=rows.length?"":(boardTab==="today"?"No scores yet today. Be the first.":"No scores yet.")}
+ catch(e){ol.innerHTML="";note.textContent="Couldn't reach the leaderboard. Try again in a moment."}}
+for(const b of document.querySelectorAll(".tabs button"))b.onclick=()=>{boardTab=b.dataset.b;loadBoard()};
+try{$("nick").value=localStorage.getItem("bdl-nick")||""}catch(e){}
+function postState(){const done=G&&G.mode==="daily"&&store.get("bdl-posted-"+today());const dis=!ONLINE||!G||G.posted||!!done||!G.log.length;
+ $("bPost").disabled=dis;$("nick").disabled=dis;$("nf").classList.toggle("hide",!ONLINE);
+ $("lbMsg").textContent=!ONLINE?"Play at borderlandillion.io to post your score online.":done||G&&G.posted?"Score posted.":""}
+$("nf").addEventListener("submit",async e=>{e.preventDefault();if(!G||G.posted)return;
+ const name=$("nick").value.replace(/[\u0000-\u001f]/g,"").replace(/\s+/g," ").trim().slice(0,16);
+ if(!name){$("lbMsg").textContent="Type a nickname first.";return}
+ try{localStorage.setItem("bdl-nick",name)}catch(e){}
+ $("bPost").disabled=true;$("lbMsg").textContent="Posting…";
+ const row={mode:G.mode,day:today(),name,score:G.score,prompts:G.mode==="daily"?7:G.log.length};
+ try{await sb("",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(row)});G.posted=true;lastPosted={name,score:G.score};
+  if(G.mode==="daily")store.set("bdl-posted-"+today(),true);boardTab=G.mode==="daily"?"today":"endless";postState();loadBoard()}
+ catch(err){$("bPost").disabled=false;$("lbMsg").textContent="Couldn't post your score. Try again."}});
+show("home");
 }
 </script>
 </body>
