@@ -281,7 +281,31 @@ const RAW=[
 ["Name a named shield or grenade mod",`
 0 Bee|the bee;1 Sham|the sham;1 Transformer|the transformer;1 Fastball;1 Bonus Package;1 Magic Missile;1 Bouncing Bonny;
 2 Black Hole;2 Flame of the Firehawk|firehawk;2 Antagonist|the antagonist;2 Neogenator;2 Rough Rider;2 Hide of Terramorphous;2 Whiskey Tango Foxtrot|wtf;2 Fabled Tortoise;2 Big Boom Blaster;2 Love Thumper;2 Storm Front;2 Fire Storm|firestorm;2 Nasty Surprise;2 Pandemic;2 Quasar;2 Breath of Terramorphous;
-2 Re-Charger|recharger;2 Front Loader;2 Frozen Heart;2 Stop-Gap|stopgap;3 Evolution;3 1340 Shield|1340;3 Fuster Cluck|fustercluck;3 Hunter-Seeker|hunter seeker;3 Ghast Call;3 Recurring Hex;3 Porcupine`]
+2 Re-Charger|recharger;2 Front Loader;2 Frozen Heart;2 Stop-Gap|stopgap;3 Evolution;3 1340 Shield|1340;3 Fuster Cluck|fustercluck;3 Hunter-Seeker|hunter seeker;3 Ghast Call;3 Recurring Hex;3 Porcupine`],
+["Name a vehicle you can drive",`
+0 Runner;1 Technical|bandit technical;1 Outrunner;1 Cyclone;2 Moon Buggy;2 Stingray;2 Jetbeast;3 Sand Skiff|skiff|hovercraft|fan boat;4 Lancer`],
+["Name a Tiny Tina's Wonderlands class",`
+1 Spellshot;2 Graveborn;2 Stabbomancer;2 Brr-Zerker|brrzerker|brr zerker;2 Clawbringer;3 Spore Warden;4 Blightcaller`],
+["Name a Tales from the Borderlands character",`
+0 Rhys;0 Fiona;1 Vaughn;1 Sasha;1 Loader Bot|loaderbot;1 Gortys;1 Handsome Jack|jack;2 August;2 Athena;2 Vasquez|hugo vasquez;2 Yvette;3 Felix;3 Vallory;3 Bossanova;3 Finch;3 Shade;3 Scooter;3 Zer0|zero`],
+["Name a Borderlands 3 map",`
+0 The Droughts|droughts;1 Meridian Metroplex;1 Jakobs Estate;1 Konrad's Hold|konrads hold;1 The Splinterlands|splinterlands;1 Carnivora;1 Devil's Razor|devils razor;
+2 Lectra City;2 Atlas HQ;2 Floodmoor Basin;2 Voracious Canopy;2 Ambermire;2 Anvil|the anvil;2 Ascension Bluff;2 The Holy Dumpster|holy dumpster;2 Meridian Outskirts;
+3 Neon Arterial;3 Skywell-27|skywell 27|skywell;3 Desolation's Edge|desolations edge;3 Tazendeer Ruins;3 Blackbarrel Cellars;3 The Great Vault|great vault;3 Pyre of Stars;3 Cathedral of the Twin Gods;4 Cursehaven`],
+["Name a currency, key or loot resource",`
+0 Eridium;0 Cash|money|dollars;1 Golden Key|golden keys|shift key|gold key;2 Moonstone|moonstones;2 Torgue Tokens|torgue token;3 Seraph Crystals|seraph crystal;3 Diamond Key|diamond keys;4 Skeleton Key|skeleton keys;4 Moon Orbs|moon orb`],
+["Name a Vault Hunter class title",`
+0 Siren;1 Gunzerker;1 Commando;1 Assassin;1 Psycho;1 Beastmaster;2 Mechromancer;2 Operative;2 Gunner;2 Soldier;2 Hunter;2 Berserker;
+3 Gladiator;3 Enforcer;3 Lawbringer;3 Fragtrap;3 Doppelganger;3 Baroness;4 Exo-Soldier|exo soldier;4 Forgeknight;4 Gravitar`],
+["Name an elemental damage type",`
+0 Fire|incendiary|burn;0 Shock|electric;0 Corrosive|acid;1 Explosive;1 Cryo|ice|freeze;1 Slag;2 Radiation|rad;3 Non-elemental|kinetic|normal|none|physical;4 Dark Magic;4 Poison;4 Frost`],
+["Name a weapon or gear type",`
+0 Pistol;0 Shotgun;0 Sniper Rifle|sniper;0 Assault Rifle|ar;0 SMG|submachine gun;1 Rocket Launcher|launcher;1 Shield;1 Grenade Mod|grenade;
+2 Class Mod|com;2 Relic;2 Artifact;3 Oz Kit|oz kits;3 Laser;3 Spell;3 Ward;3 Amulet;3 Ring;3 Melee Weapon|melee;4 Repkit;4 Enhancement;4 Heavy Weapon`],
+["Name a Pre-Sequel character",`
+0 Claptrap|fragtrap;0 Handsome Jack|jack;1 Athena;1 Wilhelm;1 Nisha;2 Timothy|timothy lawrence|doppelganger;2 Aurelia;2 Janey Springs|janey;2 Colonel Zarpedon|zarpedon;2 Moxxi;
+3 Pickle;3 Deadlift;3 Felicity|felicity rampant;3 Gladstone;3 Tassiter;3 Lilith;3 Roland;4 Nel;4 Bosun;4 Iwajira;4 RK5;4 Empyrean Sentinel|sentinel`]
+
 ];
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/&/g," and ").replace(/\b(mister)\b/g,"mr").replace(/\b(doctor)\b/g,"dr")
  .replace(/^the\s+/,"").replace(/[^a-z0-9]+/g,"");
