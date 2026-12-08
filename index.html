@@ -139,7 +139,10 @@ footer{margin-top:28px;font-size:15px;font-weight:400;color:var(--ink);backgroun
 .panel b,.q,.lbody h3,.wanted,.logo{letter-spacing:.03em}
 b,strong{font-weight:400}
 
-.nf{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+.nf{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
+.qual{margin-top:18px;padding:14px 16px 16px;border:5px solid var(--line);background:repeating-linear-gradient(-45deg,#0000 0 8px,#00000018 8px 11px),#ffd43b;color:#120b07;box-shadow:6px 6px 0 var(--line);animation:pp .45s cubic-bezier(.2,1.5,.4,1)}
+.qh{margin:0;font:400 clamp(22px,3.6vw,30px)/1.1 var(--f);letter-spacing:.03em}
+.qual input[type=text]{background:#fffaf0;color:#120b07}
 .lbtop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .tabs{display:flex;gap:8px;flex-wrap:wrap}
 .tabs button{font:400 17px/1 var(--f);letter-spacing:.03em;padding:10px 14px;min-height:44px;border:4px solid var(--line);background:var(--well);color:var(--ink);cursor:pointer;box-shadow:4px 4px 0 var(--line)}
@@ -217,10 +220,14 @@ b,strong{font-weight:400}
   <div class="scorebox"><div class="burst"><span id="eScore">0</span></div><p class="verdict" id="eSub"></p></div>
   <div class="log" id="eLog"></div>
   <pre id="share"></pre>
-  <form id="nf" class="nf" autocomplete="off">
-    <input type="text" id="nick" maxlength="16" placeholder="Nickname for the leaderboard" aria-label="Nickname">
-    <button class="btn yl" type="submit" id="bPost">Post score</button>
-  </form>
+  <div id="qual" class="qual hide">
+    <p class="qh" id="qHead"></p>
+    <form id="nf" class="nf" autocomplete="off">
+      <input type="text" id="nick" maxlength="16" placeholder="Your nickname" aria-label="Nickname">
+      <button class="btn" type="submit" id="bPost">Add my score</button>
+      <button class="btn alt" type="button" id="bNo">No thanks</button>
+    </form>
+  </div>
   <p class="msg small" id="lbMsg" aria-live="polite"></p>
   <div class="row">
     <button class="btn cy" id="bCopy">Copy result</button>
@@ -625,7 +632,7 @@ function finish(){clearInterval(timer);S={mode:"idle",t0:0,tier:-1,gun:null,part
  $("share").textContent=shareText();$("eNote").textContent="";
  if(G.mode=="daily")store.set("bdl-daily-"+today(),{score:G.score,log:G.log});
  else{const b=store.get("bdl-best")||0;if(G.score>b){store.set("bdl-best",G.score);$("eNote").textContent="New endless best!"}else $("eNote").textContent="Endless best: "+b}
- show("end");postState()}
+ show("end");postState();checkQualify()}
 
 $("f").addEventListener("submit",e=>{e.preventDefault();if(!G||$("play").classList.contains("hide"))return;const v=$("ans").value;if(!v.trim())return;
  const a=match(PROMPTS[G.qs[G.i]],v);if(a)resolve(a);else{beep(180,.1);const m=$("msg");m.className="msg no";m.textContent=`Nope! "${v.trim()}" isn't on the list. Check the spelling or try another.`;const i=$("ans");i.classList.remove("shake");void i.offsetWidth;i.classList.add("shake");i.select()}});
@@ -658,15 +665,22 @@ async function loadBoard(){const ol=$("board"),note=$("lbNote");
 for(const b of document.querySelectorAll(".tabs button"))b.onclick=()=>{boardTab=b.dataset.b;loadBoard()};
 try{$("nick").value=localStorage.getItem("bdl-nick")||""}catch(e){}
 function postState(){const done=G&&G.mode==="daily"&&store.get("bdl-posted-"+today());const dis=!ONLINE||!G||G.posted||!!done||!G.log.length;
- $("bPost").disabled=dis;$("nick").disabled=dis;$("nf").classList.toggle("hide",!ONLINE);
- $("lbMsg").textContent=!ONLINE?"Play at borderlandillion.io to post your score online.":done||G&&G.posted?"Score posted.":""}
+ $("bPost").disabled=dis;$("nick").disabled=dis;
+ $("lbMsg").textContent=!ONLINE?"Play at borderlandillion.io to compete on the online leaderboard.":G&&G.posted?"Score posted. Nice looting.":""}
+async function checkQualify(){const box=$("qual");box.classList.add("hide");
+ if(!ONLINE||!G||G.posted||!G.log.length||G.score<=0)return;if(G.mode==="daily"&&store.get("bdl-posted-"+today()))return;
+ const q=G.mode==="daily"?`select=score&mode=eq.daily&day=eq.${today()}&order=score.desc&limit=10`:"select=score&mode=eq.endless&order=score.desc&limit=10";
+ try{const rows=await sb(q);const rank=rows.filter(r=>r.score>=G.score).length+1;if(rank>10)return;
+  $("qHead").textContent=`Top 10! Your score would rank #${rank} on ${G.mode==="daily"?"today's raid":"the endless"} leaderboard. Add it?`;
+  box.classList.remove("hide");$("nick").focus({preventScroll:true})}catch(e){}}
+$("bNo").onclick=()=>{$("qual").classList.add("hide")};
 $("nf").addEventListener("submit",async e=>{e.preventDefault();if(!G||G.posted)return;
  const name=$("nick").value.replace(/[\u0000-\u001f]/g,"").replace(/\s+/g," ").trim().slice(0,16);
  if(!name){$("lbMsg").textContent="Type a nickname first.";return}
  try{localStorage.setItem("bdl-nick",name)}catch(e){}
  $("bPost").disabled=true;$("lbMsg").textContent="Posting…";
  const row={mode:G.mode,day:today(),name,score:G.score,prompts:G.mode==="daily"?7:G.log.length};
- try{await sb("",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(row)});G.posted=true;lastPosted={name,score:G.score};
+ try{await sb("",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(row)});G.posted=true;lastPosted={name,score:G.score};$("qual").classList.add("hide");
   if(G.mode==="daily")store.set("bdl-posted-"+today(),true);boardTab=G.mode==="daily"?"today":"endless";postState();loadBoard()}
  catch(err){$("bPost").disabled=false;$("lbMsg").textContent="Couldn't post your score. Try again."}});
 show("home");
