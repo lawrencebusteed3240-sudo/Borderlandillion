@@ -670,8 +670,7 @@ function resolve(a,why){clearInterval(timer);const p=PROMPTS[G.qs[G.i]];S={mode:
   setTimeout(()=>{for(const i of $("rStats").querySelectorAll("i"))i.style.width=i.dataset.w+"%"},350)}
  else{if(G.mode=="endless")G.lives--;G.log.push({q:p.q,a:null,t:-1});
   lh.style.background="#b9b2a8";$("rMfr").textContent="Inspection report";$("rStamp").textContent="Empty";$("rStamp").classList.remove("hide");$("rTier").textContent="Empty chest";$("rPts").textContent="+0";$("rGun").textContent=why+".";$("rFlav").textContent=TOFLAV[G.i%TOFLAV.length];$("rLine").textContent="";$("rStats").classList.add("hide")}
- const rare=p.a.filter(x=>x!==a).sort((x,y)=>y.t-x.t).slice(0,3).map(x=>`${x.name} (${TIERS[x.t].n})`);
- $("rRare").textContent=`${p.a.length} answers on the list. Rarest drops: ${rare.join(", ")}.`;
+ $("rRare").textContent=`${p.a.length} answers on the list.`;
  const lastQ=(G.mode=="daily"&&G.i>=6)||(G.mode=="endless"&&G.lives<=0);$("bNext").textContent=lastQ?"See results":"Next prompt";
  hud();show("rev");$("bNext").focus({preventScroll:true})}
 function shareText(){const g=G.log.map(l=>l.t<0?"⬛":TIERS[l.t].e).join("");
